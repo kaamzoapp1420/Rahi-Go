@@ -29,7 +29,7 @@
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 16px 14px 40px;
+      padding: 16px 14px 44px;
     }
 
     .container {
@@ -87,11 +87,7 @@
       gap: 12px;
     }
 
-    .card-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
+    .card-title { font-size: 14px; font-weight: 700; }
 
     .service-grid {
       display: grid;
@@ -110,7 +106,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: all 0.15s ease;
     }
 
     .service-btn.active {
@@ -130,35 +125,27 @@
       flex-shrink: 0;
     }
 
-    .service-btn.active .service-icon {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--gold);
-    }
-
     .service-name { font-size: 14px; font-weight: 700; display: block; }
     .service-sub { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
     label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-    input, select {
+    input {
       width: 100%;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: 11px;
-      padding: 11px 12px;
+      padding: 12px;
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 15px;
       outline: none;
     }
 
-    input:focus, select:focus { border-color: var(--gold); }
+    input:focus { border-color: var(--gold); }
 
     .mini-btn {
       background: var(--bg-soft);
@@ -171,23 +158,6 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-    }
-
-    .fare-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    .fare-amount {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--gold-bright);
     }
 
     .btn-gold {
@@ -224,11 +194,7 @@
       letter-spacing: 1px;
     }
 
-    .hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
+    .hint { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -246,8 +212,8 @@
 
     <div class="card">
       <div class="card-title">Select Service</div>
-      <div class="service-grid" id="serviceGrid">
-        <button type="button" class="service-btn active" data-service="Bike" data-fare="60" onclick="selectService(this)">
+      <div class="service-grid">
+        <button type="button" class="service-btn active" data-service="Bike" onclick="selectService(this)">
           <span class="service-icon">🏍️</span>
           <span>
             <span class="service-name">Bike</span>
@@ -255,7 +221,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="E-Rickshaw" data-fare="90" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="E-Rickshaw" onclick="selectService(this)">
           <span class="service-icon">🛺</span>
           <span>
             <span class="service-name">E-Rickshaw</span>
@@ -263,7 +229,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Car" data-fare="180" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Car" onclick="selectService(this)">
           <span class="service-icon">🚗</span>
           <span>
             <span class="service-name">Car</span>
@@ -271,7 +237,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Parcel" data-fare="75" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Parcel" onclick="selectService(this)">
           <span class="service-icon">📦</span>
           <span>
             <span class="service-name">Parcel</span>
@@ -279,7 +245,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" style="grid-column: 1 / -1;" data-service="Chhota Hathi" data-fare="240" onclick="selectService(this)">
+        <button type="button" class="service-btn" style="grid-column: 1 / -1;" data-service="Chhota Hathi" onclick="selectService(this)">
           <span class="service-icon">🚚</span>
           <span>
             <span class="service-name">Chhota Hathi</span>
@@ -290,17 +256,17 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Trip Details</div>
+      <div class="card-title">Your Ride Offer</div>
 
       <div class="field">
         <label for="customerName">Your Name</label>
-        <input id="customerName" type="text" placeholder="Enter your name" value="Rihan" />
+        <input id="customerName" type="text" autocomplete="off" placeholder="Enter your name" />
       </div>
 
       <div class="field">
         <label for="pickupInput">Pickup Location</label>
         <div class="input-row">
-          <input id="pickupInput" type="text" placeholder="Current location or pickup point" value="Amroha Bus Stand" />
+          <input id="pickupInput" type="text" autocomplete="off" placeholder="Tap Current or type pickup" />
           <button type="button" class="mini-btn" onclick="useCurrentLocation('pickupInput')">📍 Current</button>
         </div>
       </div>
@@ -308,7 +274,7 @@
       <div class="field">
         <label for="dropInput">Drop Location</label>
         <div class="input-row">
-          <input id="dropInput" type="text" placeholder="Drop point or shared location" value="Joya Road Chowk" />
+          <input id="dropInput" type="text" autocomplete="off" placeholder="Type drop location" />
           <button type="button" class="mini-btn" onclick="useCurrentLocation('dropInput')">📍 Current</button>
         </div>
       </div>
@@ -316,30 +282,32 @@
       <div class="field">
         <label for="sharedLocInput">Shared Location Link / Coordinates (Optional)</label>
         <div class="input-row">
-          <input id="sharedLocInput" type="text" placeholder="Paste WhatsApp map link or 28.9034,78.4673" />
-          <button type="button" class="mini-btn" onclick="applySharedLocation('pickupInput')">Set Pickup</button>
-          <button type="button" class="mini-btn" onclick="applySharedLocation('dropInput')">Set Drop</button>
+          <input id="sharedLocInput" type="text" autocomplete="off" placeholder="Paste WhatsApp map link or lat,lng" />
+          <button type="button" class="mini-btn" onclick="applySharedLocation('pickupInput')">Pickup</button>
+          <button type="button" class="mini-btn" onclick="applySharedLocation('dropInput')">Drop</button>
         </div>
-        <span class="hint">Kisi ne WhatsApp par location bheji ho toh yahan paste karke Pickup ya Drop par set karein.</span>
+        <span class="hint">Kisi ne location share ki ho toh yahan paste karke Pickup ya Drop par set karein.</span>
       </div>
 
-      <div class="field">
-        <label for="fareInput">Estimated Fare (₹)</label>
-        <input id="fareInput" type="text" inputmode="numeric" value="60" oninput="updateFarePreview()" />
+      <div class="two-col">
+        <div class="field">
+          <label for="distanceInput">Distance (km)</label>
+          <input id="distanceInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 6" />
+        </div>
+
+        <div class="field">
+          <label for="offerFareInput">Your Offer Fare (₹)</label>
+          <input id="offerFareInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 90" />
+        </div>
       </div>
 
-      <div class="fare-strip">
-        <span>Estimated Ride Fare</span>
-        <span class="fare-amount" id="farePreview">₹60</span>
-      </div>
-
-      <button type="button" class="btn-gold" onclick="bookRide()">Book Now</button>
+      <button type="button" class="btn-gold" onclick="sendRideRequest()">Send Ride Request</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Live Trip Status</div>
+      <div class="card-title">Live Ride Status &amp; Pickup OTP</div>
       <div class="status-box" id="tripStatusBox">
-        Ready to book. Tap <strong>Book Now</strong> to send request and get pickup OTP.
+        Abhi koi active request nahi hai. Details aur apna offer fare bhar kar <strong>Send Ride Request</strong> dabayein.
       </div>
     </div>
   </div>
@@ -352,14 +320,6 @@
       document.querySelectorAll(".service-btn").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
       selectedService = btn.dataset.service;
-      document.getElementById("fareInput").value = btn.dataset.fare;
-      updateFarePreview();
-    }
-
-    function updateFarePreview() {
-      const cleaned = document.getElementById("fareInput").value.replace(/[^0-9]/g, "");
-      const num = parseInt(cleaned || "0", 10);
-      document.getElementById("farePreview").textContent = "₹" + num;
     }
 
     function useCurrentLocation(targetId) {
@@ -368,7 +328,7 @@
         target.value = "Current Location (Amroha)";
         return;
       }
-      target.value = "Fetching GPS...";
+      target.value = "Getting location...";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = pos.coords.latitude.toFixed(5);
@@ -376,7 +336,7 @@
           target.value = `Current Location (${lat}, ${lng})`;
         },
         () => {
-          target.value = "Current Location (GPS Enabled)";
+          target.value = "Current Location";
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -391,11 +351,13 @@
         : raw;
     }
 
-    function bookRide() {
+    function sendRideRequest() {
       const name = document.getElementById("customerName").value.trim() || "Customer";
       const pickup = document.getElementById("pickupInput").value.trim() || "Current Location";
       const drop = document.getElementById("dropInput").value.trim() || "Drop Location";
-      const fare = parseInt(document.getElementById("fareInput").value.replace(/[^0-9]/g, "") || "60", 10);
+      const distance = document.getElementById("distanceInput").value.trim() || "5";
+      const fareRaw = document.getElementById("offerFareInput").value.replace(/[^0-9]/g, "");
+      const fare = fareRaw ? parseInt(fareRaw, 10) : 80;
       const otp = String(Math.floor(1000 + Math.random() * 9000));
 
       const trip = {
@@ -404,10 +366,11 @@
         service: selectedService,
         pickup,
         drop,
+        distance,
         fare,
         otp,
-        status: "Searching",
-        updatedAt: new Date().toLocaleTimeString()
+        paymentMode: "Cash",
+        status: "Searching"
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(trip));
@@ -417,10 +380,15 @@
     function renderTripStatus(trip) {
       const box = document.getElementById("tripStatusBox");
       if (!trip) return;
+      const paymentLine = trip.status === "Completed"
+        ? `<div style="margin-top:4px;">Payment Mode: <strong>${trip.paymentMode || "Cash"}</strong></div>`
+        : "";
       box.innerHTML = `
-        <div><strong>${trip.service}</strong> • ${trip.pickup} → ${trip.drop}</div>
-        <div style="margin-top:4px;">Passenger: <strong>${trip.customerName}</strong> • Fare: <strong>₹${trip.fare}</strong> • Status: <strong>${trip.status}</strong></div>
-        <div class="otp-badge">Pickup OTP: ${trip.otp}</div>
+        <div><strong>${trip.service}</strong> • ${trip.distance} km • Offer: <strong>₹${trip.fare}</strong></div>
+        <div style="margin-top:4px;">${trip.pickup} → ${trip.drop}</div>
+        <div style="margin-top:4px;">Passenger: <strong>${trip.customerName}</strong> • Status: <strong>${trip.status}</strong></div>
+        ${paymentLine}
+        <div class="otp-badge">Your Pickup OTP: ${trip.otp}</div>
       `;
     }
 
