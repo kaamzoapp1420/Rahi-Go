@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RahiGo — Customer Ride & Parcel App</title>
+  <style>
+    :root {
+      --bg-main: #0b1220;
+      --bg-card: #111b2e;
+      --bg-elevated: #17243d;
+      --bg-soft: #1d2d4b;
+      --border: rgba(245, 158, 11, 0.24);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 36%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 40%),
+                  var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 36px;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(23, 36, 61, 0.96), rgba(17, 27, 46, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b1220;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .owner-pill {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(23, 36, 61, 0.92), rgba(17, 27, 46, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    .card.gold-border {
+      border-color: var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-gold {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .tag-emerald {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .tag-sky {
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .service-btn {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .service-btn.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--bg-main));
+    }
+
+    .service-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .service-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b1220;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399, var(--emerald));
+      color: #052e22;
+    }
+
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .status-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      font-size: 12.5px;
+    }
+
+    .otp-pill {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      letter-spacing: 1px;
+    }
+
+    .fare-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .fare-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .fare-line:last-child {
+      margin-bottom: 0;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .city-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .city-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .city-chip.active {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand-block">
+        <div class="brand-badge">RG</div>
+        <div>
+          <div class="brand-title">RahiGo</div>
+          <div class="brand-sub">Ride & Parcel • Live Sync</div>
+        </div>
+      </div>
+      <div class="owner-pill">Owner: Mustfa Ali</div>
+    </div>
+
+    <!-- Live Booking & Service Selection -->
+    <div class="card gold-border">
+      <div class="card-header">
+        <div class="card-title">Book Ride or Parcel</div>
+        <span id="liveStatusTag" class="tag tag-sky">READY</span>
+      </div>
+
+      <div class="service-grid" id="serviceGrid">
+        <button type="button" class="service-btn active" data-service="E-Rickshaw" onclick="selectService('E-Rickshaw', this)">
+          <div class="service-name">E-Rickshaw</div>
+          <div class="service-meta">Fast local • ₹250 cap</div>
+        </button>
+        <button type="button" class="service-btn" data-service="Bike" onclick="selectService('Bike', this)">
+          <div class="service-name">Bike</div>
+          <div class="service-meta">Quick solo • ₹250 cap</div>
+        </button>
+        <button type="button" class="service-btn" data-service="Car" onclick="selectService('Car', this)">
+          <div class="service-name">Car</div>
+          <div class="service-meta">Comfort • Toll at 0% comm.</div>
+        </button>
+        <button type="button" class="service-btn" data-service="Parcel" onclick="selectService('Parcel', this)">
+          <div class="service-name">Parcel</div>
+          <div class="service-meta">Local delivery • Safe</div>
+        </button>
+        <button type="button" class="service-btn" data-service="Chhota Hathi" onclick="selectService('Chhota Hathi', this)" style="grid-column: span 2;">
+          <div class="service-name">Chhota Hathi</div>
+          <div class="service-meta">Heavy goods & loading • Toll at 0% comm.</div>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="customerNameInput">Your Name</label>
+          <input id="customerNameInput" type="text" value="Aarav Sharma" />
+        </div>
+        <div class="form-group">
+          <label for="fareEstimateInput">Estimated Fare (₹)</label>
+          <input id="fareEstimateInput" type="number" min="15" value="120" oninput="renderFareBox()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="pickupInput">Pickup Location</label>
+          <input id="pickupInput" type="text" value="Amroha Bus Stand" />
+        </div>
+        <div class="form-group">
+          <label for="dropInput">Drop Location</label>
+          <input id="dropInput" type="text" value="Joya Road Chowk" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="tollInput">Toll Tax (₹ — 0% Comm.)</label>
+          <input id="tollInput" type="number" min="0" value="0" oninput="renderFareBox()" />
+        </div>
+        <div class="form-group">
+          <label for="locationModeSelect">Location Share Mode</label>
+          <select id="locationModeSelect">
+            <option value="Live GPS + WhatsApp Pin">Live GPS + WhatsApp Pin</option>
+            <option value="Live GPS Pin">Live GPS Pin</option>
+            <option value="WhatsApp Current Location">WhatsApp Current Location</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>First-Ride & Referral Perks</label>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);">
+          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input id="firstRideCheck" type="checkbox" style="width:auto;" checked onchange="renderFareBox()" />
+            First-Ride 5% Discount (up to ₹250 cap base)
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+            <input id="referralCheck" type="checkbox" style="width:auto;" onchange="renderFareBox()" />
+            Referral 10% First-Ride Benefit + ₹5–₹10 Non-Cash-Out Credit
+          </label>
+        </div>
+      </div>
+
+      <div id="fareSummaryBox" class="fare-box"></div>
+
+      <div class="row-actions">
+        <button class="btn btn-gold" style="flex:1;" onclick="dispatchBooking()">Book Now & Send Live Pin</button>
+        <button class="btn btn-ghost btn-sm" onclick="shareWhatsAppPin()">WhatsApp Pin</button>
+      </div>
+    </div>
+
+    <!-- Live Trip Tracker & OTP -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Ride Status & OTP</div>
+        <span id="tripBadge" class="tag tag-gold">NO ACTIVE TRIP</span>
+      </div>
+      <div id="liveTripCard" class="status-box">
+        Abhi koi active trip nahi hai. Upar se booking bhejein — Captain app (`captain.html`) mein turant sync hoga.
+      </div>
+    </div>
+
+    <!-- Zones & Expansion -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Serviceable Zones</div>
+        <span class="tag tag-emerald">6 Active Zones</span>
+      </div>
+      <div class="city-chips">
+        <span class="city-chip active">Amroha</span>
+        <span class="city-chip active">Hasanpur</span>
+        <span class="city-chip active">Gajraula</span>
+        <span class="city-chip active">Dhanaura</span>
+        <span class="city-chip active">Naugawan Sadat</span>
+        <span class="city-chip active">Moradabad</span>
+      </div>
+      <div class="muted" style="margin-top:8px;"><strong>Coming Soon Across India:</strong></div>
+      <div class="city-chips">
+        <span class="city-chip">Delhi NCR • Coming Soon</span>
+        <span class="city-chip">Lucknow • Coming Soon</span>
+        <span class="city-chip">Jaipur • Coming Soon</span>
+        <span class="city-chip">Bareilly • Coming Soon</span>
+        <span class="city-chip">Meerut • Coming Soon</span>
+        <span class="city-chip">+28 More Cities • Coming Soon</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHARED_STORAGE_KEY = "rahigo_shared_state_v1";
+    const CHANNEL_NAME = "rahigo_live_sync_v1";
+    const CAP_BASE = 250;
+
+    let selectedService = "E-Rickshaw";
+    let state = loadState();
+    let bc = null;
+
+    try {
+      if ("BroadcastChannel" in window) {
+        bc = new BroadcastChannel(CHANNEL_NAME);
+        bc.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.type === "STATE_UPDATE") {
+            state = normalizeState(ev.data.payload);
+            renderTripTracker();
+          }
+        };
+      }
+    } catch (e) {}
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === SHARED_STORAGE_KEY && ev.newValue) {
+        try {
+          state = normalizeState(JSON.parse(ev.newValue));
+          renderTripTracker();
+        } catch (e) {}
+      }
+    });
+
+    function normalizeState(raw) {
+      return {
+        owner: raw?.owner || "Mustfa Ali",
+        captain: raw?.captain || {
+          online: false,
+          name: "Mustfa Ali (Captain)",
+          vehicleNumber: "UP23-ER-1042",
+          dueBalance: 0,
+          netEarning: 0,
+          completedTrips: 0,
+          activeVoucher: null
+        },
+        trip: raw?.trip || null,
+        logs: Array.isArray(raw?.logs) ? raw.logs.slice(0, 25) : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const s = localStorage.getItem(SHARED_STORAGE_KEY);
+        if (s) return normalizeState(JSON.parse(s));
+      } catch (e) {}
+      return normalizeState({});
+    }
+
+    function saveState(logMsg) {
+      if (logMsg) {
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        state.logs = [`[${t}] ${logMsg}`, ...(state.logs || [])].slice(0, 25);
+      }
+      try {
+        localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (bc) {
+        try {
+          bc.postMessage({ type: "STATE_UPDATE", payload: state });
+        } catch (e) {}
+      }
+      renderTripTracker();
+    }
+
+    function selectService(svc, btnEl) {
+      selectedService = svc;
+      document.querySelectorAll(".service-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderFareBox();
+    }
+
+    function renderFareBox() {
+      const fare = Math.max(0, Number(document.getElementById("fareEstimateInput").value || 0));
+      const toll = Math.max(0, Number(document.getElementById("tollInput").value || 0));
+      const firstRide = document.getElementById("firstRideCheck").checked;
+      const referral = document.getElementById("referralCheck").checked;
+
+      const capEligibleBase = Math.min(fare, CAP_BASE);
+      let discount = 0;
+      if (firstRide) discount += capEligibleBase * 0.05;
+      if (referral) discount += capEligibleBase * 0.10;
+      discount = Math.min(fare, discount);
+
+      const payableRideFare = Math.max(0, fare - discount);
+      const totalPayable = payableRideFare + toll;
+      const walletCreditNote = referral ? "₹5–₹10 non-cash-out wallet credit eligible" : "Standard";
+
+      document.getElementById("fareSummaryBox").innerHTML = `
+        <div class="fare-line"><span>Service & Fare</span><span>${selectedService} • ₹${fare.toFixed(2)}</span></div>
+        <div class="fare-line"><span>Promo / Referral Benefit</span><span>-₹${discount.toFixed(2)} (${walletCreditNote})</span></div>
+        <div class="fare-line"><span>Toll Tax (0% Platform Comm.)</span><span>₹${toll.toFixed(2)}</span></div>
+        <div class="fare-line"><span>Estimated Customer Payable</span><span>₹${totalPayable.toFixed(2)}</span></div>
+      `;
+    }
+
+    function dispatchBooking() {
+      const customerName = document.getElementById("customerNameInput").value.trim() || "Customer";
+      const pickup = document.getElementById("pickupInput").value.trim() || "Amroha Bus Stand";
+      const drop = document.getElementById("dropInput").value.trim() || "Joya Road Chowk";
+      const fare = Math.max(15, Number(document.getElementById("fareEstimateInput").value || 120));
+      const tollTax = Math.max(0, Number(document.getElementById("tollInput").value || 0));
+      const locationMode = document.getElementById("locationModeSelect").value;
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+
+      state.trip = {
+        id: "TRIP-" + Math.floor(100 + Math.random() * 900),
+        customerName,
+        service: selectedService,
+        pickup,
+        drop,
+        fare,
+        tollTax,
+        otp,
+        status: "SEARCHING",
+        locationMode,
+        coords: "28.9044° N, 78.4673° E",
+        whatsappLink: "https://maps.google.com/?q=28.9044,78.4673"
+      };
+
+      saveState(`Customer ${customerName} booked ${selectedService} (${pickup} → ${drop}) with OTP ${otp}.`);
+    }
+
+    function shareWhatsAppPin() {
+      const pickup = document.getElementById("pickupInput").value.trim() || "Amroha";
+      const url = `https://wa.me/?text=${encodeURIComponent("RahiGo Live Location Pin (" + pickup + "): https://maps.google.com/?q=28.9044,78.4673")}`;
+      window.open(url, "_blank");
+    }
+
+    function renderTripTracker() {
+      state = loadState();
+      const t = state.trip;
+      const badge = document.getElementById("tripBadge");
+      const statusTag = document.getElementById("liveStatusTag");
+      const box = document.getElementById("liveTripCard");
+
+      if (!t) {
+        badge.className = "tag tag-gold";
+        badge.textContent = "NO ACTIVE TRIP";
+        statusTag.textContent = "READY";
+        box.innerHTML = "Abhi koi active trip nahi hai. Upar se booking bhejein — Captain app (`captain.html`) mein turant sync hoga.";
+        return;
+      }
+
+      badge.className = t.status === "COMPLETED" ? "tag tag-emerald" : "tag tag-sky";
+      badge.textContent = t.status;
+      statusTag.textContent = t.status;
+
+      box.innerHTML = `
+        <div><strong>Trip ID:</strong> ${t.id} • <strong>${t.service}</strong></div>
+        <div style="margin-top:4px;"><strong>
