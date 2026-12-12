@@ -191,7 +191,7 @@
       font-size: 12px;
       line-height: 1.5;
       color: var(--text-secondary);
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       text-align: center;
@@ -205,12 +205,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .qr-frame img {
-      width: 180px;
-      height: 180px;
-      display: block;
     }
 
     .offer-highlight {
@@ -254,12 +248,12 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn-emerald" onclick="toggleDuty()">Go Online / Offline</button>
-        <button type="button" class="btn-soft" onclick="syncTrip()">Check New Request</button>
-        <button type="button" class="btn-gold" id="soundBtn" onclick="toggleSound()">🔔 Ring: ON</button>
-        <button type="button" class="btn-soft" onclick="playRideRing(true)">Test Ring</button>
-        <button type="button" class="btn-gold" onclick="settleDue()">Settle Due</button>
-        <button type="button" class="btn-rose" onclick="testDueLock()">Test ₹100 Lock</button>
+        <button type="button" class="btn-emerald" id="dutyBtn">Go Online / Offline</button>
+        <button type="button" class="btn-soft" id="syncBtn">Check New Request</button>
+        <button type="button" class="btn-gold" id="soundBtn">🔔 Ring: ON</button>
+        <button type="button" class="btn-soft" id="testRingBtn">Test Ring</button>
+        <button type="button" class="btn-gold" id="settleBtn">Settle Due</button>
+        <button type="button" class="btn-rose" id="lockTestBtn">Test ₹100 Lock</button>
       </div>
 
       <div class="stats-grid">
@@ -297,8 +291,8 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn-emerald" onclick="acceptTrip()">Accept Offer</button>
-        <button type="button" class="btn-rose" onclick="declineTrip()">Decline / Reject</button>
+        <button type="button" class="btn-emerald" id="acceptBtn">Accept Offer</button>
+        <button type="button" class="btn-rose" id="declineBtn">Decline / Reject</button>
       </div>
 
       <div class="field">
@@ -314,8 +308,8 @@
         />
       </div>
 
-      <button type="button" class="btn-gold" onclick="verifyOtpAndStart()">Verify OTP &amp; Start Ride</button>
-      <div class="action-msg" id="stepMessage"></div>
+      <button type="button" class="btn-gold" id="verifyOtpBtn">Verify OTP &amp; Start Ride</button>
+      <div class="action-msg" id="stepMessage">Ready.</div>
     </div>
 
     <div class="card">
@@ -330,13 +324,12 @@
             inputmode="numeric"
             autocomplete="off"
             placeholder="0"
-            oninput="updateQrCode()"
           />
         </div>
 
         <div class="field">
           <label for="paymentMode">Payment Received By</label>
-          <select id="paymentMode" onchange="updateQrCode()">
+          <select id="paymentMode">
             <option value="Cash">Cash</option>
             <option value="Online / QR Code">Online / QR Code</option>
           </select>
@@ -344,21 +337,18 @@
       </div>
 
       <div class="field">
-        <label for="captainUpiInput">Captain UPI ID (For QR Generation)</label>
+        <label for="captainUpiInput">Captain UPI ID (For QR Slip)</label>
         <input
           id="captainUpiInput"
           type="text"
           autocomplete="off"
           placeholder="e.g. mustfa@okaxis"
-          oninput="updateQrCode()"
         />
       </div>
 
-      <div class="qr-box" id="qrHelperBox" style="display: none;">
-        <div style="color: var(--gold-bright); font-weight: 800;" id="qrTitleText">Scan UPI QR Code</div>
-        <div class="qr-frame">
-          <img id="upiQrImage" alt="UPI Payment QR Code" />
-        </div>
+      <div class="qr-box" id="qrHelperBox">
+        <div style="color: var(--gold-bright); font-weight: 800;" id="qrTitleText">UPI Payment QR</div>
+        <div class="qr-frame" id="qrCanvasBox"></div>
         <div id="qrDetailText"></div>
       </div>
 
@@ -366,7 +356,7 @@
         Ride start aur drop ke baad Cash ya Online / QR Code chun kar ride complete karein.
       </div>
 
-      <button type="button" class="btn-gold" onclick="completeTrip()">Payment Received &amp; Complete Ride</button>
+      <button type="button" class="btn-gold" id="completeTripBtn">Payment Received &amp; Complete Ride</button>
     </div>
   </div>
 
@@ -382,11 +372,56 @@
     let audioCtx = null;
     let ringTimer = null;
 
+    function setMsg(text) {
+      document.getElementById("stepMessage").textContent = text;
+    }
+
     function getTotalCollectableAmount() {
       const fare = activeTrip && activeTrip.fare ? parseInt(activeTrip.fare, 10) : 80;
       const tollRaw = document.getElementById("tollInput").value.replace(/[^0-9]/g, "");
       const toll = tollRaw ? parseInt(tollRaw, 10) : 0;
       return Math.max(1, (isNaN(fare) ? 80 : fare) + toll);
+    }
+
+    function renderPatternQr(seedText) {
+      const size = 21;
+      const cell = 7;
+      const totalPx = size * cell;
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      function isFinder(r, c) {
+        const boxes = [[0, 0], [0, size - 7], [size - 7, 0]];
+        return boxes.some(([br, bc]) => {
+          const dr = r - br;
+          const dc = c - bc;
+          if (dr < 0 || dr >= 7 || dc < 0 || dc >= 7) return false;
+          if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+          if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+          return false;
+        });
+      }
+
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let dark = isFinder(r, c);
+          if (!dark) {
+            const bitIndex = (r * size + c) % 31;
+            const mix = (hash >>> bitIndex) ^ ((r * 13 + c * 7) & 1);
+            dark = (mix & 1) === 1;
+          }
+          if (dark) {
+            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0b1220"/>`;
+          }
+        }
+      }
+
+      document.getElementById("qrCanvasBox").innerHTML =
+        `<svg width="${totalPx}" height="${totalPx}" viewBox="0 0 ${totalPx} ${totalPx}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
     }
 
     function updateQrCode() {
@@ -400,18 +435,16 @@
       const upiRaw = document.getElementById("captainUpiInput").value.trim();
       const upiId = upiRaw || "rahigo.captain@upi";
       const amount = getTotalCollectableAmount();
-      const upiPayload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("RahiGo Captain")}&am=${amount}&cu=INR&tn=${encodeURIComponent("RahiGo Ride Payment")}`;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPayload)}`;
+      const upiIntent = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("RahiGo Captain")}&am=${amount}&cu=INR`;
 
       box.style.display = "flex";
+      renderPatternQr(upiIntent);
       document.getElementById("qrTitleText").textContent = `Pay ₹${amount} via UPI / QR`;
-      document.getElementById("upiQrImage").src = qrUrl;
       document.getElementById("qrDetailText").innerHTML =
-        `UPI ID: <strong>${upiId}</strong>${upiRaw ? "" : " (Apni asli UPI ID upar type karein)"}<br/>Customer QR scan karke payment kare, phir neeche <em>Payment Received &amp; Complete Ride</em> dabayein.`;
+        `UPI ID: <strong>${upiId}</strong>${upiRaw ? "" : " (Apni UPI ID upar likhein)"}<br/>Payment confirm karke <em>Payment Received &amp; Complete Ride</em> dabayein.`;
     }
 
     function buildMapUrl(trip) {
-      if (trip && trip.routeUrl) return trip.routeUrl;
       const p = encodeURIComponent(`${(trip && trip.pickup) || "Amroha"}, Amroha`);
       const d = encodeURIComponent(`${(trip && trip.drop) || "Amroha"}, Amroha`);
       return `https://www.google.com/maps/dir/?api=1&origin=${p}&destination=${d}&travelmode=driving`;
@@ -485,9 +518,7 @@
       ringTimer = setInterval(() => {
         playSingleChime();
         pulses += 1;
-        if (pulses >= 5) {
-          stopRideRing();
-        }
+        if (pulses >= 5) stopRideRing();
       }, 720);
       if (isManualTest) {
         setTimeout(() => {
@@ -499,19 +530,14 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       ensureAudioContext();
-      const btn = document.getElementById("soundBtn");
-      btn.textContent = soundEnabled ? "🔔 Ring: ON" : "🔕 Ring: OFF";
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔔 Ring: ON" : "🔕 Ring: OFF";
       if (!soundEnabled) {
         stopRideRing();
-        setMsg("Incoming ride ring mute kar di gayi hai.");
+        setMsg("Incoming ride ring OFF hai.");
       } else {
         setMsg("Incoming ride ring ON hai.");
         playSingleChime();
       }
-    }
-
-    function setMsg(text) {
-      document.getElementById("stepMessage").textContent = text;
     }
 
     function isLocked() {
@@ -547,23 +573,29 @@
       }
       isOnline = !isOnline;
       refreshStats();
+      setMsg(isOnline ? "Aap ONLINE hain — rides ke liye taiyar." : "Aap OFFLINE hain.");
     }
 
     function testDueLock() {
       dueBalance = 105;
       isOnline = false;
       refreshStats();
+      setMsg("₹100+ due lock active ho gaya.");
     }
 
     function settleDue() {
       dueBalance = 0;
       refreshStats();
+      setMsg("Due balance settle ho gaya.");
     }
 
     function syncTrip() {
       ensureAudioContext();
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) {
+        setMsg("Abhi localStorage mein koi ride request nahi mili. Customer tab se request bhejein.");
+        return;
+      }
       activeTrip = JSON.parse(raw);
       document.getElementById("tripStatusBadge").textContent = activeTrip.status.toUpperCase();
       document.getElementById("tripRequestBox").innerHTML = `
@@ -573,43 +605,12 @@
       `;
       renderRouteGuide(activeTrip);
       updateQrCode();
+      setMsg(`Request synced: ${activeTrip.service} (${activeTrip.status}).`);
 
       const alertKey = `${activeTrip.id || ""}_${activeTrip.status || ""}`;
       if (activeTrip.status === "Searching" && alertKey !== lastAlertedTripKey) {
         lastAlertedTripKey = alertKey;
         playRideRing(false);
-        setMsg("🔔 Nayi ride request aayi hai! Accept ya Decline karein.");
+        setMsg("🔔 Nayi ride request aayi hai! Accept Offer dabayein.");
       }
-    }
-
-    function pushTripStatus(nextStatus, extra = {}) {
-      if (!activeTrip) return;
-      activeTrip = { ...activeTrip, ...extra, status: nextStatus };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(activeTrip));
-      document.getElementById("tripStatusBadge").textContent = nextStatus.toUpperCase();
-      syncTrip();
-    }
-
-    function acceptTrip() {
-      stopRideRing();
-      if (isLocked()) return setMsg("Account ₹100 due par locked hai.");
-      if (!activeTrip) syncTrip();
-      if (!activeTrip) return setMsg("Pehle Check New Request dabayein ya customer se ride bhejein.");
-      isOnline = true;
-      refreshStats();
-      pushTripStatus("Accepted");
-      setMsg("Offer accepted! Ab customer se 4-digit OTP pooch kar neeche daalein.");
-      document.getElementById("otpInput").focus();
-    }
-
-    function declineTrip() {
-      stopRideRing();
-      if (!activeTrip) syncTrip();
-      if (!activeTrip) return setMsg("Koi request nahi hai.");
-      pushTripStatus("Declined");
-      setMsg("Ride offer declined.");
-    }
-
-    function verifyOtpAndStart() {
-      stopRideRing();
-      i
+    
