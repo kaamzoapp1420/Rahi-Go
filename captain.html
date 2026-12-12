@@ -184,6 +184,25 @@
       color: var(--text-secondary);
     }
 
+    .otp-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .otp-locked-note {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .qr-box {
       background: var(--bg-soft);
       border: 1px dashed var(--border);
@@ -299,20 +318,26 @@
         <button type="button" class="btn-rose" id="declineBtn">Decline / Reject</button>
       </div>
 
-      <div class="field">
-        <label for="otpInput">Customer 4-Digit Pickup OTP (After Accept)</label>
-        <input
-          id="otpInput"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          autocorrect="off"
-          maxlength="4"
-          placeholder="Ask customer &amp; type 4-digit OTP"
-        />
+      <div class="otp-locked-note" id="otpLockedNote">
+        🔒 <strong>Pickup OTP Locked:</strong> Pehle ride ring aane par <strong>Accept Offer</strong> dabayein. Accept karte hi OTP box khul jayega.
       </div>
 
-      <button type="button" class="btn-gold" id="verifyOtpBtn">Verify OTP &amp; Start Ride</button>
+      <div class="otp-section" id="otpSection">
+        <div class="field">
+          <label for="otpInput">✅ Ride Accepted — Customer 4-Digit Pickup OTP</label>
+          <input
+            id="otpInput"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            autocorrect="off"
+            maxlength="4"
+            placeholder="Customer se pooch kar 4-digit OTP daalein"
+          />
+        </div>
+        <button type="button" class="btn-gold" id="verifyOtpBtn">Verify OTP &amp; Start Ride</button>
+      </div>
+
       <div class="action-msg" id="stepMessage">Ready.</div>
     </div>
 
@@ -378,6 +403,19 @@
 
     function setMsg(text) {
       document.getElementById("stepMessage").textContent = text;
+    }
+
+    function syncOtpVisibility(trip) {
+      const otpSec = document.getElementById("otpSection");
+      const otpNote = document.getElementById("otpLockedNote");
+      const canEnterOtp = Boolean(trip && (trip.status === "Accepted" || trip.status === "Active"));
+      if (canEnterOtp) {
+        otpSec.style.display = "flex";
+        otpNote.style.display = "none";
+      } else {
+        otpSec.style.display = "none";
+        otpNote.style.display = "block";
+      }
     }
 
     function getTotalCollectableAmount() {
@@ -590,31 +628,4 @@
       setMsg("₹100+ due lock active ho gaya.");
     }
 
-    function settleDue() {
-      dueBalance = 0;
-      refreshStats();
-      setMsg("Due balance settle ho gaya.");
-    }
-
-    function syncTrip() {
-      ensureAudioContext();
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        setMsg("Koi nayi request nahi mili. Customer tab se request bhejein.");
-        return;
-      }
-      activeTrip = JSON.parse(raw);
-      document.getElementById("tripStatusBadge").textContent = (activeTrip.status || "WAITING").toUpperCase();
-      document.getElementById("tripRequestBox").innerHTML = `
-        <div><strong>${activeTrip.service}</strong> • Passenger: <strong>${activeTrip.customerName}</strong></div>
-        <div style="margin-top:4px;">${activeTrip.pickup} → ${activeTrip.drop}</div>
-        <div class="offer-highlight">Distance: ${activeTrip.distance || 5} km • Customer Offer: ₹${activeTrip.fare}</div>
-      `;
-      renderRouteGuide(activeTrip);
-      updateQrCode();
-
-      const alertKey = `${activeTrip.id || ""}_${activeTrip.status || ""}`;
-      if (activeTrip.status === "Searching" && alertKey !== lastAlertedTripKey) {
-        lastAlertedTripKey = alertKey;
-        playRideRing(false);
-        setMsg("🔔 Nayi ride request aayi hai! Accept Offe
+    f
