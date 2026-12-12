@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RahiGo Captain — Partner App</title>
+  <style>
+    :root {
+      --bg-main: #0b1220;
+      --bg-card: #111b2e;
+      --bg-elevated: #17243d;
+      --bg-soft: #1d2d4b;
+      --border: rgba(245, 158, 11, 0.24);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 36%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 40%),
+                  var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 36px;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(23, 36, 61, 0.96), rgba(17, 27, 46, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b1220;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .owner-pill {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(23, 36, 61, 0.92), rgba(17, 27, 46, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    .card.gold-border {
+      border-color: var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tag-gold {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .tag-emerald {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .tag-rose {
+      background: var(--rose-soft);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .tag-sky {
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .duty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b1220;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399, var(--emerald));
+      color: #052e22;
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #fb7185, var(--rose));
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .stat-val.gold {
+      color: var(--gold-bright);
+    }
+
+    .stat-val.emerald {
+      color: #34d399;
+    }
+
+    .stat-val.rose {
+      color: #fb7185;
+    }
+
+    .alert-banner {
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .voucher-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .voucher-card.active {
+      border-color: var(--emerald);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), var(--bg-main));
+    }
+
+    .voucher-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .voucher-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .city-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .city-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .city-chip.active {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .pin-box {
+      background: var(--bg-main);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .calc-summary {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+
+    .calc-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .calc-line:last-child {
+      margin-bottom: 0;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .log-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .log-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand-block">
+        <div class="brand-badge">RG</div>
+        <div>
+          <div class="brand-title">RahiGo Captain</div>
+          <div class="brand-sub">Partner App • Step 2A Live Sync</div>
+        </div>
+      </div>
+      <div class="owner-pill">Owner: Mustfa Ali</div>
+    </div>
+
+    <!-- Duty & Auto-Lock Status -->
+    <div class="card gold-border">
+      <div class="duty-row">
+        <div>
+          <div class="card-title">
+            Captain Duty Control
+            <span id="dutyBadge" class="tag tag-rose">OFFLINE</span>
+          </div>
+          <div id="lockStatusText" class="muted" style="margin-top:3px;">
+            ₹100 due par auto-lock active • Toll tax par 0% commission
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:0;">
+          <button id="toggleDutyBtn" class="btn btn-emerald btn-sm" onclick="toggleDuty()">Go Online</button>
+          <button class="btn btn-ghost btn-sm" onclick="syncFromSharedState()">Sync Now</button>
+        </div>
+      </div>
+
+      <div id="dueLockBanner" class="alert-banner">
+        <strong>Auto-Lock Active (Due ≥ ₹100):</strong> Aapka due balance ₹100 ya usse zyada ho gaya hai. Nayi rides accept karne ke liye neeche se UPI due settle karein.
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="stat-box">
+          <div class="stat-label">Platform Due Balance</div>
+          <div id="dueBalanceVal" class="stat-val rose">₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Captain Net Earning</div>
+          <div id="netEarningVal" class="stat-val emerald">₹0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Completed Trips</div>
+          <div id="completedCountVal" class="stat-val gold">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Active Voucher Rides Left</div>
+          <div id="voucherLeftVal" class="stat-val">None (Normal Slab)</div>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn btn-gold btn-sm" onclick="settleDueViaUpi()">Settle Due via UPI</button>
+        <button class="btn btn-ghost btn-sm" onclick="simulateDueSpike()">Test ₹100 Due Lock</button>
+      </div>
+    </div>
+
+    <!-- Incoming Customer Request & Live GPS / WhatsApp Pin -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Trip Request & Customer Pin</div>
+        <span id="tripStageBadge" class="tag tag-sky">IDLE</span>
+      </div>
+
+      <div id="tripSummaryBox" class="pin-box">
+        <div><strong>Status:</strong> Customer app (`RahiGo`) se live request ka intezar hai ya aap niche test request generate kar sakte hain.</div>
+      </div>
+
+      <div class="form-group" style="margin-top:10px;">
+        <label for="otpInput">Customer 4-Digit Pickup OTP (Ride Start Karne Ke Liye)</label>
+        <input id="otpInput" type="text" maxlength="4" placeholder="Enter 4-digit OTP (e.g. 4821)" />
+      </div>
+
+      <div class="row-actions">
+        <button id="acceptTripBtn" class="btn btn-emerald btn-sm" onclick="acceptLiveTrip()">Accept Ride</button>
+        <button id="verifyOtpBtn" class="btn btn-gold btn-sm" onclick="verifyOtpAndStart()">Verify OTP & Start</button>
+        <button id="rejectTripBtn" class="btn btn-rose btn-sm" onclick="rejectLiveTrip()">Decline</button>
+        <button class="btn btn-ghost btn-sm" onclick="createDemoRequest()">Create Test Request</button>
+      </div>
+    </div>
+
+    <!-- Trip Completion, ₹250 Cap, Voucher & 0% Toll Tax -->
+    <div class="card gold-border">
+      <div class="card-header">
+        <div class="card-title">Fare, ₹250 Cap & Toll Tax Settlement</div>
+        <span class="tag tag-gold">0% Toll Comm.</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="serviceType">Service Category</label>
+          <select id="serviceType" onchange="recalculatePreview()">
+            <option value="Bike" data-comm="8">Bike (8% Comm.)</option>
+            <option value="E-Rickshaw" data-comm="8">E-Rickshaw (8% Comm.)</option>
+            <option value="Parcel" data-comm="8">Parcel (8% Comm.)</option>
+            <option value="Chhota Hathi" data-comm="8">Chhota Hathi (8% Comm.)</option>
+            <option value="Car" data-comm="12">Car (12% Comm.)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="baseFareInput">Ride Fare (₹)</label>
+          <input id="baseFareInput" type="number" min="10" step="1" value="180" oninput="recalculatePreview()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="tollTaxInput">Toll Tax (₹ — 0% Commission)</label>
+          <input id="tollTaxInput" type="number" min="0" step="1" value="0" oninput="recalculatePreview()" />
+        </div>
+
+        <div class="form-group">
+          <label for="paymentMode">Customer Payment Mode</label>
+          <select id="paymentMode" onchange="recalculatePreview()">
+            <option value="Cash">Cash to Captain</option>
+            <option value="UPI">UPI / QR</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="calcPreview" class="calc-summary"></div>
+
+      <div class="row-actions">
+        <button id="completeTripBtn" class="btn btn-gold" style="width:100%;" onclick="completeActiveTrip()">
+          Complete Ride & Update Ledger
+        </button>
+      </div>
+    </div>
+
+    <!-- No-Expiry Ride Vouchers -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Ride Vouchers (No Time Expiry)</div>
+        <span class="tag tag-emerald">₹250 Cap / Ride</span>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">
+        Voucher rides ki koi 24-ghante ya time expiry nahi hai. Har voucher ride mein ₹250 tak 0% commission; ₹250 se upar ke fare par normal slab lagta hai.
+      </div>
+      <div class="grid-3">
+        <div id="v29Card" class="voucher-card">
+          <div class="voucher-price">₹29</div>
+          <div class="voucher-meta">9 Rides<br/>All Eligible Modes</div>
+          <button class="btn btn-gold btn-sm" onclick="buyVoucher('v29', 29, 9, 'All Modes')">Buy ₹29</button>
+        </div>
+        <div id="v49Card" class="voucher-card">
+          <div class="voucher-price">₹49</div>
+          <div class="voucher-meta">10 Rides<br/>Chhota Hathi</div>
+          <button class="btn btn-gold btn-sm" onclick="buyVoucher('v49', 49, 10, 'Chhota Hathi')">Buy ₹49</button>
+        </div>
+        <div id="v99Card" class="voucher-card">
+          <div class="voucher-price">₹99</div>
+          <div class="voucher-meta">10 Rides<br/>Car</div>
+          <button class="btn btn-gold btn-sm" onclick="buyVoucher('v99', 99, 10, 'Car')">Buy ₹99</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flexible Captain Onboarding & Zone Coverage -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Captain Onboarding & Zones</div>
+        <span class="tag tag-sky">Flexible KYC</span>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="captainNameInput">Captain Name</label>
+          <input id="captainNameInput" type="text" value="Mustfa Ali (Captain)" onchange="saveCaptainProfile()" />
+        </div>
+        <div class="form-group">
+          <label for="vehicleNumInput">Vehicle / E-Rickshaw ID</label>
+          <input id="vehicleNumInput" type="text" value="UP23-ER-1042" onchange="saveCaptainProfile()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="licenseStatusInput">Licence Status (E-Rickshaw: Not Required | Others: Optional)</label>
+        <select id="licenseStatusInput" onchange="saveCaptainProfile()">
+          <option value="Not Required (E-Rickshaw)">Not Required (E-Rickshaw)</option>
+          <option value="Optional / Pending Upload">Optional / Pending Upload</option>
+          <option value="Verified Licence Added">Verified Licence Added</option>
+        </select>
+      </div>
+
+      <div class="muted"><strong>Active Zones:</strong></div>
+      <div class="city-chips">
+        <span class="city-chip active">Amroha</span>
+        <span class="city-chip active">Hasanpur</span>
+        <span class="city-chip active">Gajraula</span>
+        <span class="city-chip active">Dhanaura</span>
+        <span class="city-chip active">Naugawan Sadat</span>
+        <span class="city-chip active">Moradabad</span>
+      </div>
+
+      <div class="muted" style="margin-top:8px;"><strong>All-India Expansion:</strong></div>
+      <div class="city-chips">
+        <span class="city-chip">Delhi NCR • Coming Soon</span>
+        <span class="city-chip">Lucknow • Coming Soon</span>
+        <span class="city-chip">Jaipur • Coming Soon</span>
+        <span class="city-chip">Bareilly • Coming Soon</span>
+        <span class="city-chip">Meerut • Coming Soon</span>
+        <span class="city-chip">+28 More Cities • Coming Soon</span>
+      </div>
+    </div>
+
+    <!-- Live Sync Activity Log -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Sync & Ledger Activity</div>
+        <button class="btn btn-ghost btn-sm" onclick="resetDemoState()">Reset Demo</button>
+      </div>
+      <div id="activityLog" class="log-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const SHARED_STORAGE_KEY = "rahigo_shared_state_v1";
+    const CHANNEL_NAME = "rahigo_live_sync_v1";
+    const DUE_LOCK_THRESHOLD = 100;
+    const VOUCHER_CAP_AMOUNT = 250;
+
+    const DEFAULT_STATE = {
+      owner: "Mustfa Ali",
+      captain: {
+        online: false,
+        name: "Mustfa Ali (Captain)",
+        vehicleNumber: "UP23-ER-1042",
+        licenseStatus: "Not Required (E-Rickshaw)",
+        dueBalance: 0,
+        netEarning: 0,
+        completedTrips: 0,
+        activeVoucher: null // { id, label, ridesRemaining, vehicleScope }
+      },
+      trip: null,
+      logs: [
+        "RahiGo Captain initialized — Amroha & neighboring zones active (Owner: Mustfa Ali)."
+      ]
+    };
+
+    let state = loadState();
+    let broadcastChannel = null;
+
+    try {
+      if ("BroadcastChannel" in window) {
+        broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+        broadcastChannel.onmessage = (event) => {
+          if (event && event.data && event.data.type === "STATE_UPDATE") {
+            state = norm
