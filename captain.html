@@ -115,7 +115,7 @@
     button {
       border: none;
       border-radius: 11px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -173,6 +173,13 @@
       font-weight: 800;
       color: var(--gold-bright);
       margin-top: 6px;
+    }
+
+    .action-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
     }
 
     .two-col {
@@ -257,6 +264,7 @@
       </div>
 
       <button type="button" class="btn-gold" onclick="verifyOtpAndStart()">Verify OTP &amp; Start Ride</button>
+      <div class="action-msg" id="stepMessage"></div>
     </div>
 
     <div class="card">
@@ -284,7 +292,7 @@
       </div>
 
       <div class="status-box" id="settlementSummary">
-        Ride complete hone ke baad customer offer fare aur payment mode record hoga.
+        Ride start aur drop ke baad Cash ya Online / QR Code chun kar ride complete karein.
       </div>
 
       <button type="button" class="btn-gold" onclick="completeTrip()">Payment Received &amp; Complete Ride</button>
@@ -298,6 +306,10 @@
     let netEarning = 0;
     let completedTrips = 0;
     let activeTrip = null;
+
+    function setMsg(text) {
+      document.getElementById("stepMessage").textContent = text;
+    }
 
     function isLocked() {
       return dueBalance >= 100;
@@ -325,7 +337,7 @@
 
     function toggleDuty() {
       if (isLocked()) {
-        alert("Due balance ₹100 ya usse zyada hai. Pehle Settle Due karein.");
+        setMsg("Due balance ₹100+ hai. Pehle Settle Due karein.");
         refreshStats();
         return;
       }
@@ -365,32 +377,44 @@
     }
 
     function acceptTrip() {
-      if (isLocked()) return alert("Account ₹100 due par locked hai.");
-      if (!activeTrip) return alert("Abhi koi customer request nahi aayi hai.");
+      if (isLocked()) return setMsg("Account ₹100 due par locked hai.");
+      if (!activeTrip) syncTrip();
+      if (!activeTrip) return setMsg("Pehle Check New Request dabayein ya customer se ride bhejein.");
       isOnline = true;
       refreshStats();
       pushTripStatus("Accepted");
+      setMsg("Offer accepted! Ab customer se 4-digit OTP pooch kar neeche daalein.");
+      document.getElementById("otpInput").focus();
     }
 
     function declineTrip() {
-      if (!activeTrip) return alert("Abhi koi customer request nahi aayi hai.");
+      if (!activeTrip) syncTrip();
+      if (!activeTrip) return setMsg("Koi request nahi hai.");
       pushTripStatus("Declined");
+      setMsg("Ride offer declined.");
     }
 
     function verifyOtpAndStart() {
-      if (!activeTrip) return alert("Koi ride request nahi hai.");
-      if (activeTrip.status !== "Accepted") {
-        return alert("Pehle Accept Offer dabayein, phir customer ka OTP daalein.");
+      if (!activeTrip) syncTrip();
+      if (!activeTrip) return setMsg("Koi ride request nahi hai.");
+      if (activeTrip.status !== "Accepted" && activeTrip.status !== "Searching") {
+        return setMsg("Pehle Accept Offer dabayein.");
+      }
+      if (activeTrip.status === "Searching") {
+        isOnline = true;
+        refreshStats();
       }
       const entered = document.getElementById("otpInput").value.trim();
       if (entered !== String(activeTrip.otp)) {
-        return alert("OTP match nahi hua. Customer se sahi 4-digit OTP pooch kar daalein.");
+        return setMsg("OTP match nahi hua. Customer se sahi 4-digit OTP pooch kar daalein.");
       }
       pushTripStatus("Active");
+      setMsg("OTP verified! Ride start ho gayi hai. Drop ke baad payment lekar complete karein.");
     }
 
     function completeTrip() {
-      if (!activeTrip) return alert("Koi active trip nahi hai.");
+      if (!activeTrip) syncTrip();
+      if (!activeTrip) return setMsg("Koi active trip nahi hai.");
       const fare = parseInt(activeTrip.fare || 0, 10);
       const tollRaw = document.getElementById("tollInput").value.replace(/[^0-9]/g, "");
       const toll = tollRaw ? parseInt(tollRaw, 10) : 0;
@@ -408,6 +432,7 @@
       document.getElementById("tollInput").value = "";
       document.getElementById("settlementSummary").innerHTML =
         `Completed via <strong>${paymentMode}</strong> • Customer Offer: ₹${fare} • Captain Earning: <strong>₹${payout.toFixed(2)}</strong>`;
+      setMsg("Ride complete aur payment record ho gaya!");
       refreshStats();
     }
 
