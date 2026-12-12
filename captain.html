@@ -31,7 +31,7 @@
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 16px 14px 44px;
+      padding: 16px 14px 48px;
     }
 
     .container {
@@ -116,7 +116,7 @@
     button, a.nav-btn {
       border: none;
       border-radius: 11px;
-      padding: 11px 12px;
+      padding: 11px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -174,14 +174,24 @@
       color: var(--text-secondary);
     }
 
-    .nav-card {
+    .live-map-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
       background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       font-size: 12px;
       line-height: 1.5;
-      color: var(--text-secondary);
+    }
+
+    .live-map-frame {
+      width: 100%;
+      height: 220px;
+      border: 0;
+      border-radius: 10px;
+      background: #0b1220;
     }
 
     .otp-section {
@@ -192,15 +202,6 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-    }
-
-    .otp-locked-note {
-      background: var(--bg-elevated);
-      border: 1px dashed var(--border-subtle);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--text-muted);
     }
 
     .qr-box {
@@ -266,18 +267,13 @@
 
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Captain Duty Control</span>
+        <span class="card-title">Captain Duty</span>
         <span class="pill pill-offline" id="dutyBadge">OFFLINE</span>
       </div>
 
       <div class="btn-row">
         <button type="button" class="btn-emerald" id="dutyBtn">Go Online / Offline</button>
-        <button type="button" class="btn-soft" id="syncBtn">Check New Request</button>
-        <button type="button" class="btn-soft" id="demoRideBtn">Test Incoming Ride</button>
         <button type="button" class="btn-gold" id="soundBtn">Ring: ON</button>
-        <button type="button" class="btn-soft" id="testRingBtn">Test Ring</button>
-        <button type="button" class="btn-gold" id="settleBtn">Settle Due</button>
-        <button type="button" class="btn-rose" id="lockTestBtn">Test Rs.100 Lock</button>
       </div>
 
       <div class="stats-grid">
@@ -302,30 +298,22 @@
 
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Incoming Customer Ride Offer</span>
+        <span class="card-title">Incoming Ride Offer</span>
         <span class="pill pill-gold" id="tripStatusBadge">WAITING</span>
       </div>
 
       <div class="status-box" id="tripRequestBox">
-        Customer app se ride offer aane par yahan distance aur customer ka offer fare dikhega.
+        Nayi ride aane par ring bajegi aur yahan pickup, drop, distance aur kiraya dikhega.
       </div>
 
-      <div class="nav-card" id="liveRouteCard">
-        <strong>Route &amp; Destination Guide:</strong> Ride start hone par yahan distance, route path, aur Google Maps navigation button dikhega.
-      </div>
-
-      <div class="btn-row">
+      <div class="btn-row" id="offerActionRow" style="display: none;">
         <button type="button" class="btn-emerald" id="acceptBtn">Accept Offer</button>
-        <button type="button" class="btn-rose" id="declineBtn">Decline / Reject</button>
-      </div>
-
-      <div class="otp-locked-note" id="otpLockedNote">
-        <strong>Pickup OTP Locked:</strong> Pehle ride ring aane par <strong>Accept Offer</strong> dabayein. Accept karte hi OTP box khul jayega.
+        <button type="button" class="btn-rose" id="declineBtn">Decline</button>
       </div>
 
       <div class="otp-section" id="otpSection">
         <div class="field">
-          <label for="otpInput">Ride Accepted - Customer 4-Digit Pickup OTP</label>
+          <label for="otpInput">Ride Accepted - Customer 4-Digit OTP</label>
           <input
             id="otpInput"
             type="text"
@@ -333,17 +321,25 @@
             autocomplete="off"
             autocorrect="off"
             maxlength="4"
-            placeholder="Customer se pooch kar 4-digit OTP daalein"
+            placeholder="4-digit pickup OTP daalein"
           />
         </div>
         <button type="button" class="btn-gold" id="verifyOtpBtn">Verify OTP &amp; Start Ride</button>
       </div>
 
-      <div class="action-msg" id="stepMessage">Ready.</div>
+      <div class="live-map-box" id="liveMapBox">
+        <div id="liveMapHeader" style="color: var(--gold-bright); font-weight: 800;"></div>
+        <iframe id="liveMapFrame" class="live-map-frame" loading="lazy"></iframe>
+        <div class="btn-row">
+          <a id="gmapTurnBtn" class="nav-btn btn-gold" target="_blank" rel="noopener">Turn-by-Turn in Google Maps</a>
+        </div>
+      </div>
+
+      <div class="action-msg" id="stepMessage">Online jaakar ride request ka intezar karein.</div>
     </div>
 
     <div class="card">
-      <div class="card-title">Drop &amp; Payment Collection</div>
+      <div class="card-title">Payment &amp; Drop Complete</div>
 
       <div class="two-col">
         <div class="field">
@@ -358,7 +354,7 @@
         </div>
 
         <div class="field">
-          <label for="paymentMode">Payment Received By</label>
+          <label for="paymentMode">Payment Mode</label>
           <select id="paymentMode">
             <option value="Cash">Cash</option>
             <option value="Online / QR Code">Online / QR Code</option>
@@ -367,7 +363,7 @@
       </div>
 
       <div class="field">
-        <label for="captainUpiInput">Captain UPI ID (For Online QR)</label>
+        <label for="captainUpiInput">Captain UPI ID (For QR)</label>
         <input
           id="captainUpiInput"
           type="text"
@@ -383,7 +379,7 @@
       </div>
 
       <div class="status-box" id="settlementSummary">
-        Ride start aur drop ke baad Cash ya Online / QR Code chun kar ride complete karein.
+        Drop ke baad payment lekar ride complete karein.
       </div>
 
       <button type="button" class="btn-gold" id="completeTripBtn">Payment Received &amp; Complete Ride</button>
@@ -398,30 +394,193 @@
       var netEarning = 0;
       var completedTrips = 0;
       var activeTrip = null;
-      var lastAlertedTripKey = "";
+      var lastRingTripKey = "";
       var soundEnabled = true;
       var audioCtx = null;
-      var ringTimer = null;
+      var ringLoop = null;
+      var pollTimer = null;
 
       function setMsg(text) {
         var el = document.getElementById("stepMessage");
         if (el) el.textContent = text;
       }
 
-      function syncOtpVisibility(trip) {
+      function ensureAudioContext() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playAlertTone() {
+        if (!soundEnabled) return;
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          var now = ctx.currentTime;
+          var notes = [1046.5, 1318.5, 1567.98, 1318.5];
+          notes.forEach(function (freq, i) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = i % 2 === 0 ? "square" : "sawtooth";
+            var startAt = now + i * 0.12;
+            osc.frequency.setValueAtTime(freq, startAt);
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.6, startAt + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + 0.15);
+          });
+        } catch (_) {}
+      }
+
+      function startContinuousRing() {
+        stopContinuousRing();
+        if (!soundEnabled) return;
+        playAlertTone();
+        ringLoop = setInterval(function () {
+          if (!soundEnabled || !activeTrip || activeTrip.status !== "Searching") {
+            stopContinuousRing();
+            return;
+          }
+          playAlertTone();
+        }, 950);
+      }
+
+      function stopContinuousRing() {
+        if (ringLoop) {
+          clearInterval(ringLoop);
+          ringLoop = null;
+        }
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        ensureAudioContext();
+        document.getElementById("soundBtn").textContent = soundEnabled ? "Ring: ON" : "Ring: OFF";
+        if (!soundEnabled) {
+          stopContinuousRing();
+          setMsg("Ring mute kar di gayi hai.");
+        } else {
+          setMsg("Ring ON hai.");
+          if (activeTrip && activeTrip.status === "Searching") {
+            startContinuousRing();
+          }
+        }
+      }
+
+      function isLocked() {
+        return dueBalance >= 100;
+      }
+
+      function refreshStats() {
+        if (isLocked()) isOnline = false;
+        document.getElementById("dueDisplay").textContent = "Rs." + dueBalance.toFixed(2);
+        document.getElementById("earningDisplay").textContent = "Rs." + netEarning.toFixed(2);
+        document.getElementById("tripsDisplay").textContent = String(completedTrips);
+
+        var lockEl = document.getElementById("lockDisplay");
+        if (isLocked()) {
+          lockEl.textContent = "Locked (Rs.100+)";
+          lockEl.style.color = "var(--rose)";
+        } else {
+          lockEl.textContent = "Unlocked";
+          lockEl.style.color = "var(--emerald)";
+        }
+
+        var dutyBadge = document.getElementById("dutyBadge");
+        dutyBadge.textContent = isOnline ? "ONLINE" : "OFFLINE";
+        dutyBadge.className = "pill " + (isOnline ? "pill-online" : "pill-offline");
+      }
+
+      function toggleDuty() {
+        ensureAudioContext();
+        if (isLocked()) {
+          setMsg("Due balance Rs.100+ hai. Account locked hai.");
+          refreshStats();
+          return;
+        }
+        isOnline = !isOnline;
+        refreshStats();
+        setMsg(isOnline ? "Aap ONLINE hain. Ride request aane par ring bajegi." : "Aap OFFLINE hain.");
+      }
+
+      function parseCoords(str) {
+        if (!str) return null;
+        var m = str.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+        if (!m) return null;
+        return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      }
+
+      function updateLiveDropMap(trip) {
+        var box = document.getElementById("liveMapBox");
+        if (!trip || trip.status !== "Active") {
+          box.style.display = "none";
+          return;
+        }
+
+        var dropCoords = parseCoords(trip.drop) || parseCoords(trip.pickup) || { lat: 28.9034, lng: 78.4685 };
+        var dLat = dropCoords.lat;
+        var dLng = dropCoords.lng;
+        var bbox = (dLng - 0.035) + "%2C" + (dLat - 0.025) + "%2C" + (dLng + 0.035) + "%2C" + (dLat + 0.025);
+        var osmEmbedUrl = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + dLat + "%2C" + dLng;
+
+        var pCoord = parseCoords(trip.pickup);
+        var dCoord = parseCoords(trip.drop);
+        var origin = pCoord ? (pCoord.lat + "," + pCoord.lng) : encodeURIComponent((trip.pickup || "Amroha") + ", Amroha");
+        var dest = dCoord ? (dCoord.lat + "," + dCoord.lng) : encodeURIComponent((trip.drop || "Amroha") + ", Amroha");
+        var gmapUrl = "https://www.google.com/maps/dir/?api=1&origin=" + origin + "&destination=" + dest + "&travelmode=driving";
+
+        box.style.display = "flex";
+        document.getElementById("liveMapHeader").textContent =
+          "Live Drop Map: " + trip.pickup + " -> " + trip.drop + " (" + (trip.distance || 5) + " km)";
+        document.getElementById("liveMapFrame").src = osmEmbedUrl;
+        document.getElementById("gmapTurnBtn").href = gmapUrl;
+      }
+
+      function syncStepPanels(trip) {
+        var offerRow = document.getElementById("offerActionRow");
         var otpSec = document.getElementById("otpSection");
-        var otpNote = document.getElementById("otpLockedNote");
-        var canEnterOtp = Boolean(trip && (trip.status === "Accepted" || trip.status === "Active"));
-        if (otpSec && otpNote) {
-          otpSec.style.display = canEnterOtp ? "flex" : "none";
-          otpNote.style.display = canEnterOtp ? "none" : "block";
+
+        if (!trip || trip.status === "Declined" || trip.status === "Completed") {
+          offerRow.style.display = "none";
+          otpSec.style.display = "none";
+          stopContinuousRing();
+          updateLiveDropMap(null);
+          return;
+        }
+
+        if (trip.status === "Searching") {
+          offerRow.style.display = "flex";
+          otpSec.style.display = "none";
+          updateLiveDropMap(null);
+          return;
+        }
+
+        if (trip.status === "Accepted") {
+          offerRow.style.display = "none";
+          otpSec.style.display = "flex";
+          stopContinuousRing();
+          updateLiveDropMap(null);
+          return;
+        }
+
+        if (trip.status === "Active") {
+          offerRow.style.display = "none";
+          otpSec.style.display = "none";
+          stopContinuousRing();
+          updateLiveDropMap(trip);
         }
       }
 
       function getTotalCollectableAmount() {
         var fare = activeTrip && activeTrip.fare ? parseInt(activeTrip.fare, 10) : 80;
-        var tollEl = document.getElementById("tollInput");
-        var tollRaw = tollEl ? tollEl.value.replace(/[^0-9]/g, "") : "0";
+        var tollRaw = (document.getElementById("tollInput").value || "").replace(/[^0-9]/g, "");
         var toll = tollRaw ? parseInt(tollRaw, 10) : 0;
         return Math.max(1, (isNaN(fare) ? 80 : fare) + toll);
       }
@@ -463,147 +622,11 @@
           }
         }
 
-        var boxEl = document.getElementById("qrCanvasBox");
-        if (boxEl) {
-          boxEl.innerHTML = '<svg width="' + totalPx + '" height="' + totalPx + '" viewBox="0 0 ' + totalPx + ' ' + totalPx + '" xmlns="http://www.w3.org/2000/svg">' + rects + "</svg>";
-        }
+        document.getElementById("qrCanvasBox").innerHTML =
+          '<svg width="' + totalPx + '" height="' + totalPx + '" viewBox="0 0 ' + totalPx + ' ' + totalPx + '" xmlns="http://www.w3.org/2000/svg">' + rects + "</svg>";
       }
 
       function updateQrCode() {
-        var modeEl = document.getElementById("paymentMode");
+        var mode = document.getElementById("paymentMode").value;
         var box = document.getElementById("qrHelperBox");
-        if (!modeEl || !box) return;
-        if (modeEl.value !== "Online / QR Code") {
-          box.style.display = "none";
-          return;
-        }
-
-        var upiEl = document.getElementById("captainUpiInput");
-        var upiRaw = upiEl ? upiEl.value.trim() : "";
-        var upiId = upiRaw || "rahigo@okaxis";
-        var amount = getTotalCollectableAmount();
-        var upiIntent = "upi://pay?pa=" + encodeURIComponent(upiId) + "&pn=" + encodeURIComponent("RahiGo Captain") + "&am=" + amount + "&cu=INR";
-
-        box.style.display = "flex";
-        renderPatternQr(upiIntent);
-        document.getElementById("qrTitleText").textContent = "Pay Rs." + amount + " via UPI / QR";
-        document.getElementById("qrDetailText").innerHTML =
-          "UPI ID: <strong>" + upiId + "</strong>" + (upiRaw ? "" : " (Apni asli UPI ID upar likhein)") +
-          "<br/>Customer payment ke baad <em>Payment Received &amp; Complete Ride</em> dabayein.";
-      }
-
-      function buildMapUrl(trip) {
-        var p = encodeURIComponent(((trip && trip.pickup) || "Amroha") + ", Amroha");
-        var d = encodeURIComponent(((trip && trip.drop) || "Amroha") + ", Amroha");
-        return "https://www.google.com/maps/dir/?api=1&origin=" + p + "&destination=" + d + "&travelmode=driving";
-      }
-
-      function renderRouteGuide(trip) {
-        var card = document.getElementById("liveRouteCard");
-        if (!card) return;
-        if (!trip) {
-          card.innerHTML = "<strong>Route &amp; Destination Guide:</strong> Ride start hone par yahan distance, route path, aur Google Maps navigation button dikhega.";
-          return;
-        }
-        var km = trip.distance || "5";
-        var mapUrl = buildMapUrl(trip);
-        var isRiding = trip.status === "Active";
-        card.innerHTML =
-          "<div><strong>" + (isRiding ? "Live Route Active:" : "Route Preview:") + "</strong> " + trip.pickup + " -> " + trip.drop + "</div>" +
-          '<div style="margin-top:4px; color: var(--gold-bright); font-weight: 700;">Total Distance: ' + km + " km • Mode: " + trip.service + "</div>" +
-          '<div class="btn-row" style="margin-top:8px;"><a class="nav-btn btn-gold" href="' + mapUrl + '" target="_blank" rel="noopener">Open Route in Google Maps</a></div>';
-      }
-
-      function ensureAudioContext() {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(function () {});
-        }
-        return audioCtx;
-      }
-
-      function playSingleChime() {
-        if (!soundEnabled) return;
-        var ctx = ensureAudioContext();
-        if (!ctx) return;
-        try {
-          var now = ctx.currentTime;
-          var freqs = [1174.66, 1567.98];
-          freqs.forEach(function (freq, idx) {
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.type = "square";
-            var t0 = now + idx * 0.14;
-            osc.frequency.setValueAtTime(freq, t0);
-            gain.gain.setValueAtTime(0.001, t0);
-            gain.gain.exponentialRampToValueAtTime(0.55, t0 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 0.26);
-          });
-        } catch (_) {}
-      }
-
-      function stopRideRing() {
-        if (ringTimer) {
-          clearInterval(ringTimer);
-          ringTimer = null;
-        }
-      }
-
-      function playRideRing(isManualTest) {
-        if (!soundEnabled && !isManualTest) return;
-        var prevSound = soundEnabled;
-        if (isManualTest) soundEnabled = true;
-        stopRideRing();
-        playSingleChime();
-        var pulses = 1;
-        ringTimer = setInterval(function () {
-          playSingleChime();
-          pulses += 1;
-          if (pulses >= 6) {
-            stopRideRing();
-          }
-        }, 520);
-        if (isManualTest) {
-          setTimeout(function () {
-            soundEnabled = prevSound;
-          }, 3400);
-        }
-      }
-
-      function toggleSound() {
-        soundEnabled = !soundEnabled;
-        ensureAudioContext();
-        var btn = document.getElementById("soundBtn");
-        if (btn) btn.textContent = soundEnabled ? "Ring: ON" : "Ring: OFF";
-        if (!soundEnabled) {
-          stopRideRing();
-          setMsg("Incoming ride ring OFF hai.");
-        } else {
-          setMsg("Incoming ride ring ON hai.");
-          playSingleChime();
-        }
-      }
-
-      function isLocked() {
-        return dueBalance >= 100;
-      }
-
-      function refreshStats() {
-        document.getElementById("dueDisplay").textContent = "Rs." + dueBalance.toFixed(2);
-        document.getElementById("earningDisplay").textContent = "Rs." + netEarning.toFixed(2);
-        document.getElementById("tripsDisplay").textContent = String(completedTrips);
-
-        var lockEl = document.getElementById("lockDisplay");
-        if (isLocked()) {
-          isOnline = false;
-          lockEl.textContent = "Locked (Rs.100+)";
-          lockEl.style.color = "var(--rose)";
-        } else {
-          lockEl.textContent = "Unlocked";
-          lock
+       
