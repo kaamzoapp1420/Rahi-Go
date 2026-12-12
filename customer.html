@@ -10,7 +10,7 @@
       --bg-card: #111b2e;
       --bg-elevated: #17243d;
       --bg-soft: #1d2d4b;
-      --border: rgba(245, 158, 11, 0.25);
+      --border: rgba(245, 158, 11, 0.28);
       --border-subtle: rgba(148, 163, 184, 0.16);
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
@@ -19,17 +19,17 @@
       --gold-bright: #fbbf24;
       --gold-soft: rgba(245, 158, 11, 0.14);
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-soft: rgba(16, 185, 129, 0.16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at top, #152238 0%, var(--bg-main) 60%);
+      background: radial-gradient(circle at top, #152238 0%, var(--bg-main) 62%);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 16px 14px 44px;
+      padding: 16px 14px 48px;
     }
 
     .container {
@@ -74,7 +74,8 @@
       border: 1px solid var(--border);
       padding: 5px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .card {
@@ -87,7 +88,23 @@
       gap: 12px;
     }
 
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .card-title { font-size: 14px; font-weight: 700; }
+
+    .pill-gold {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+    }
 
     .service-grid {
       display: grid;
@@ -182,6 +199,23 @@
       color: var(--text-secondary);
     }
 
+    .about-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .founder-top {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
     .otp-badge {
       display: inline-block;
       margin-top: 8px;
@@ -194,7 +228,15 @@
       letter-spacing: 1px;
     }
 
-    .hint { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .map-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold-bright);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .hint { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -217,7 +259,7 @@
           <span class="service-icon">🏍️</span>
           <span>
             <span class="service-name">Bike</span>
-            <span class="service-sub">Quick solo ride</span>
+            <span class="service-sub">₹20 + ₹10/km</span>
           </span>
         </button>
 
@@ -225,7 +267,7 @@
           <span class="service-icon">🛺</span>
           <span>
             <span class="service-name">E-Rickshaw</span>
-            <span class="service-sub">Local city ride</span>
+            <span class="service-sub">₹25 + ₹12/km</span>
           </span>
         </button>
 
@@ -233,7 +275,7 @@
           <span class="service-icon">🚗</span>
           <span>
             <span class="service-name">Car</span>
-            <span class="service-sub">Comfort cab</span>
+            <span class="service-sub">₹50 + ₹18/km</span>
           </span>
         </button>
 
@@ -241,7 +283,7 @@
           <span class="service-icon">📦</span>
           <span>
             <span class="service-name">Parcel</span>
-            <span class="service-sub">Fast delivery</span>
+            <span class="service-sub">₹30 + ₹14/km</span>
           </span>
         </button>
 
@@ -249,7 +291,7 @@
           <span class="service-icon">🚚</span>
           <span>
             <span class="service-name">Chhota Hathi</span>
-            <span class="service-sub">Goods &amp; mini loading</span>
+            <span class="service-sub">₹80 + ₹25/km • Mini loading</span>
           </span>
         </button>
       </div>
@@ -266,7 +308,7 @@
       <div class="field">
         <label for="pickupInput">Pickup Location</label>
         <div class="input-row">
-          <input id="pickupInput" type="text" autocomplete="off" placeholder="Tap Current or type pickup" />
+          <input id="pickupInput" type="text" autocomplete="off" placeholder="Tap Current or type pickup" oninput="onRouteChange()" />
           <button type="button" class="mini-btn" onclick="useCurrentLocation('pickupInput')">📍 Current</button>
         </div>
       </div>
@@ -274,7 +316,7 @@
       <div class="field">
         <label for="dropInput">Drop Location</label>
         <div class="input-row">
-          <input id="dropInput" type="text" autocomplete="off" placeholder="Type drop location" />
+          <input id="dropInput" type="text" autocomplete="off" placeholder="Type drop location (e.g. Moradabad railway station)" oninput="onRouteChange()" />
           <button type="button" class="mini-btn" onclick="useCurrentLocation('dropInput')">📍 Current</button>
         </div>
       </div>
@@ -292,14 +334,16 @@
       <div class="two-col">
         <div class="field">
           <label for="distanceInput">Distance (km)</label>
-          <input id="distanceInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 6" />
+          <input id="distanceInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Auto km" oninput="onManualKmChange()" />
         </div>
 
         <div class="field">
           <label for="offerFareInput">Your Offer Fare (₹)</label>
-          <input id="offerFareInput" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 90" />
+          <input id="offerFareInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Auto ₹" />
         </div>
       </div>
+
+      <span class="hint" id="fareSuggestionHint">Route aur vehicle ke hisab se distance aur fare apne aap set hoga.</span>
 
       <button type="button" class="btn-gold" onclick="sendRideRequest()">Send Ride Request</button>
     </div>
@@ -310,22 +354,159 @@
         Abhi koi active request nahi hai. Details aur apna offer fare bhar kar <strong>Send Ride Request</strong> dabayein.
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Settings &amp; About</span>
+        <span class="pill-gold">RahiGo v1.0</span>
+      </div>
+      <div class="about-box">
+        <div class="founder-top">Mustfa Ali</div>
+        <div><strong>Founder &amp; Platform Owner:</strong> Mustfa Ali</div>
+        <div><strong>Service Area:</strong> Amroha &amp; Nearby Routes (Joya, Moradabad, Gajraula, Dhampur, Sambhal)</div>
+        <div><strong>Commission Policy:</strong> 8% Standard • 12% Car • ₹100 Due Auto-Lock</div>
+        <div><strong>Payment Modes:</strong> Cash &amp; Online / QR Code</div>
+      </div>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = "rahigo_shared_trip_v1";
+    const FARE_RATES = {
+      "Bike": { base: 20, perKm: 10 },
+      "E-Rickshaw": { base: 25, perKm: 12 },
+      "Parcel": { base: 30, perKm: 14 },
+      "Car": { base: 50, perKm: 18 },
+      "Chhota Hathi": { base: 80, perKm: 25 }
+    };
+
+    const PLACE_KM_FROM_AMROHA = [
+      { keys: ["moradabad"], km: 30 },
+      { keys: ["joya"], km: 14 },
+      { keys: ["gajraula"], km: 28 },
+      { keys: ["dhampur"], km: 34 },
+      { keys: ["sambhal"], km: 32 },
+      { keys: ["naugawan", "sadat"], km: 12 },
+      { keys: ["amroha railway", "railway station"], km: 4 },
+      { keys: ["bus stand", "roadways"], km: 3 }
+    ];
+
     let selectedService = "Bike";
+    let manualDistanceOverride = false;
+
+    function parseCoords(text) {
+      if (!text) return null;
+      const m = text.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (!m) return null;
+      return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+    }
+
+    function haversineKm(a, b) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const x =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const dist = R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      return Math.max(2, Math.round(dist * 1.25));
+    }
+
+    function detectPlaceKm(text) {
+      const low = (text || "").toLowerCase();
+      for (let i = 0; i < PLACE_KM_FROM_AMROHA.length; i++) {
+        const entry = PLACE_KM_FROM_AMROHA[i];
+        if (entry.keys.some((k) => low.includes(k))) {
+          return entry.km;
+        }
+      }
+      return null;
+    }
+
+    function estimateDistanceKm() {
+      const pickup = document.getElementById("pickupInput").value.trim();
+      const drop = document.getElementById("dropInput").value.trim();
+      const pCoord = parseCoords(pickup);
+      const dCoord = parseCoords(drop);
+
+      if (pCoord && dCoord) {
+        return haversineKm(pCoord, dCoord);
+      }
+
+      const dropPlaceKm = detectPlaceKm(drop);
+      const pickupPlaceKm = detectPlaceKm(pickup);
+
+      if (dropPlaceKm && pickupPlaceKm) {
+        return Math.max(3, Math.abs(dropPlaceKm - pickupPlaceKm));
+      }
+      if (dropPlaceKm) return dropPlaceKm;
+      if (pickupPlaceKm) return pickupPlaceKm;
+
+      if (drop.length > 0) {
+        let sum = 0;
+        for (let i = 0; i < drop.length; i++) {
+          sum = (sum + drop.charCodeAt(i) * (i + 3)) % 23;
+        }
+        return 4 + sum;
+      }
+      return 6;
+    }
+
+    function calcFareFor(service, kmVal) {
+      const rate = FARE_RATES[service] || FARE_RATES["Bike"];
+      const kmNum = parseFloat(String(kmVal || "6").replace(/[^0-9.]/g, ""));
+      const validKm = !isNaN(kmNum) && kmNum > 0 ? kmNum : 6;
+      return Math.round(rate.base + validKm * rate.perKm);
+    }
+
+    function recalculateDistanceAndFare(forceDistanceFromRoute = false) {
+      const kmInput = document.getElementById("distanceInput");
+      let kmVal;
+
+      if (forceDistanceFromRoute || !manualDistanceOverride) {
+        kmVal = estimateDistanceKm();
+        kmInput.value = String(kmVal);
+      } else {
+        const typed = parseFloat(kmInput.value.replace(/[^0-9.]/g, ""));
+        kmVal = !isNaN(typed) && typed > 0 ? typed : estimateDistanceKm();
+      }
+
+      const fare = calcFareFor(selectedService, kmVal);
+      document.getElementById("offerFareInput").value = String(fare);
+      document.getElementById("fareSuggestionHint").textContent =
+        `${selectedService} • Distance: ${kmVal} km → Suggested Fare: ₹${fare} (Aap offer fare badal bhi sakte hain).`;
+    }
+
+    function onRouteChange() {
+      manualDistanceOverride = false;
+      recalculateDistanceAndFare(true);
+    }
+
+    function onManualKmChange() {
+      const raw = document.getElementById("distanceInput").value.trim();
+      if (!raw) {
+        manualDistanceOverride = false;
+        recalculateDistanceAndFare(true);
+        return;
+      }
+      manualDistanceOverride = true;
+      recalculateDistanceAndFare(false);
+    }
 
     function selectService(btn) {
       document.querySelectorAll(".service-btn").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
       selectedService = btn.dataset.service;
+      recalculateDistanceAndFare(false);
     }
 
     function useCurrentLocation(targetId) {
       const target = document.getElementById(targetId);
       if (!navigator.geolocation) {
         target.value = "Current Location (Amroha)";
+        onRouteChange();
         return;
       }
       target.value = "Getting location...";
@@ -334,9 +515,11 @@
           const lat = pos.coords.latitude.toFixed(5);
           const lng = pos.coords.longitude.toFixed(5);
           target.value = `Current Location (${lat}, ${lng})`;
+          onRouteChange();
         },
         () => {
           target.value = "Current Location";
+          onRouteChange();
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -349,16 +532,27 @@
       document.getElementById(targetId).value = coordMatch
         ? `Shared Location (${coordMatch[1]}, ${coordMatch[2]})`
         : raw;
+      onRouteChange();
+    }
+
+    function buildRouteUrl(pickup, drop) {
+      const pCoord = parseCoords(pickup);
+      const dCoord = parseCoords(drop);
+      const origin = pCoord ? `${pCoord.lat},${pCoord.lng}` : encodeURIComponent(`${pickup}, Amroha`);
+      const dest = dCoord ? `${dCoord.lat},${dCoord.lng}` : encodeURIComponent(`${drop}, Amroha`);
+      return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=driving`;
     }
 
     function sendRideRequest() {
       const name = document.getElementById("customerName").value.trim() || "Customer";
       const pickup = document.getElementById("pickupInput").value.trim() || "Current Location";
       const drop = document.getElementById("dropInput").value.trim() || "Drop Location";
-      const distance = document.getElementById("distanceInput").value.trim() || "5";
+      const kmRaw = document.getElementById("distanceInput").value.trim();
+      const distance = kmRaw || String(estimateDistanceKm());
       const fareRaw = document.getElementById("offerFareInput").value.replace(/[^0-9]/g, "");
-      const fare = fareRaw ? parseInt(fareRaw, 10) : 80;
+      const fare = fareRaw ? parseInt(fareRaw, 10) : calcFareFor(selectedService, distance);
       const otp = String(Math.floor(1000 + Math.random() * 9000));
+      const routeUrl = buildRouteUrl(pickup, drop);
 
       const trip = {
         id: "RG-" + Date.now().toString().slice(-5),
@@ -369,6 +563,7 @@
         distance,
         fare,
         otp,
+        routeUrl,
         paymentMode: "Cash",
         status: "Searching"
       };
@@ -383,11 +578,15 @@
       const paymentLine = trip.status === "Completed"
         ? `<div style="margin-top:4px;">Payment Mode: <strong>${trip.paymentMode || "Cash"}</strong></div>`
         : "";
+      const routeLink = trip.routeUrl
+        ? `<a class="map-link" href="${trip.routeUrl}" target="_blank" rel="noopener">🗺️ Open Route in Google Maps (${trip.distance || 6} km)</a>`
+        : "";
       box.innerHTML = `
         <div><strong>${trip.service}</strong> • ${trip.distance} km • Offer: <strong>₹${trip.fare}</strong></div>
         <div style="margin-top:4px;">${trip.pickup} → ${trip.drop}</div>
         <div style="margin-top:4px;">Passenger: <strong>${trip.customerName}</strong> • Status: <strong>${trip.status}</strong></div>
         ${paymentLine}
+        ${routeLink}<br/>
         <div class="otp-badge">Your Pickup OTP: ${trip.otp}</div>
       `;
     }
@@ -398,9 +597,9 @@
       }
     });
 
+    recalculateDistanceAndFare(true);
     const existing = localStorage.getItem(STORAGE_KEY);
     if (existing) renderTripStatus(JSON.parse(existing));
   </script>
 </body>
-  </html>
-  
+</html>
