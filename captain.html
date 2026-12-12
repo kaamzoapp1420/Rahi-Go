@@ -168,6 +168,16 @@
       color: var(--text-secondary);
     }
 
+    .qr-box {
+      background: var(--bg-soft);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--gold-bright);
+    }
+
     .offer-highlight {
       font-size: 16px;
       font-weight: 800;
@@ -286,11 +296,25 @@
 
         <div class="field">
           <label for="paymentMode">Payment Received By</label>
-          <select id="paymentMode">
+          <select id="paymentMode" onchange="toggleQrBox()">
             <option value="Cash">Cash</option>
             <option value="Online / QR Code">Online / QR Code</option>
           </select>
         </div>
+      </div>
+
+      <div class="field">
+        <label for="captainUpiInput">Captain UPI ID / QR Label (For Online QR)</label>
+        <input
+          id="captainUpiInput"
+          type="text"
+          autocomplete="off"
+          placeholder="e.g. rahigo.captain@upi"
+        />
+      </div>
+
+      <div class="qr-box" id="qrHelperBox" style="display: none;">
+        <strong>Online / QR Code Mode:</strong> Customer ko apna UPI ID / QR code dikha kar payment confirm karein, phir neeche <em>Payment Received &amp; Complete Ride</em> dabayein.
       </div>
 
       <div class="status-box" id="settlementSummary">
@@ -312,6 +336,18 @@
     let soundEnabled = true;
     let audioCtx = null;
     let ringTimer = null;
+
+    function toggleQrBox() {
+      const mode = document.getElementById("paymentMode").value;
+      const upi = document.getElementById("captainUpiInput").value.trim() || "Not set yet";
+      const box = document.getElementById("qrHelperBox");
+      if (mode === "Online / QR Code") {
+        box.style.display = "block";
+        box.innerHTML = `<strong>Online / QR Code Mode:</strong> UPI / QR: <strong>${upi}</strong> — Payment receive confirm karke ride complete karein.`;
+      } else {
+        box.style.display = "none";
+      }
+    }
 
     function ensureAudioContext() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -513,6 +549,7 @@
       const tollRaw = document.getElementById("tollInput").value.replace(/[^0-9]/g, "");
       const toll = tollRaw ? parseInt(tollRaw, 10) : 0;
       const paymentMode = document.getElementById("paymentMode").value;
+      const upiUsed = document.getElementById("captainUpiInput").value.trim();
       const rate = activeTrip.service === "Car" ? 0.12 : 0.08;
       const commission = +(fare * rate).toFixed(2);
       const payout = +((fare - commission) + toll).toFixed(2);
@@ -521,11 +558,12 @@
       netEarning = +(netEarning + payout).toFixed(2);
       completedTrips += 1;
 
-      pushTripStatus("Completed", { paymentMode });
+      pushTripStatus("Completed", { paymentMode, captainUpi: upiUsed });
       document.getElementById("otpInput").value = "";
       document.getElementById("tollInput").value = "";
+      const upiNote = paymentMode === "Online / QR Code" && upiUsed ? ` (${upiUsed})` : "";
       document.getElementById("settlementSummary").innerHTML =
-        `Completed via <strong>${paymentMode}</strong> • Customer Offer: ₹${fare} • Captain Earning: <strong>₹${payout.toFixed(2)}</strong>`;
+        `Completed via <strong>${paymentMode}${upiNote}</strong> • Customer Offer: ₹${fare} • Captain Earning: <strong>₹${payout.toFixed(2)}</strong>`;
       setMsg("Ride complete aur payment record ho gaya!");
       refreshStats();
     }
@@ -537,6 +575,7 @@
     });
 
     refreshStats();
+    toggleQrBox();
     syncTrip();
   </script>
 </body>
