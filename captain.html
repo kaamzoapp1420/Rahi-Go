@@ -112,13 +112,18 @@
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    button {
+    button, a.nav-btn {
       border: none;
       border-radius: 11px;
       padding: 11px 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-emerald { background: var(--emerald); color: #062118; }
@@ -168,14 +173,44 @@
       color: var(--text-secondary);
     }
 
-    .qr-box {
+    .nav-card {
       background: var(--bg-soft);
-      border: 1px dashed var(--border);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 12px;
       font-size: 12px;
       line-height: 1.5;
-      color: var(--gold-bright);
+      color: var(--text-secondary);
+    }
+
+    .qr-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img {
+      width: 180px;
+      height: 180px;
+      display: block;
     }
 
     .offer-highlight {
@@ -257,6 +292,10 @@
         Customer app se ride offer aane par yahan distance aur customer ka offer fare dikhega.
       </div>
 
+      <div class="nav-card" id="liveRouteCard">
+        <strong>Route &amp; Destination Guide:</strong> Ride start hone par yahan distance, route path, aur Google Maps navigation button dikhega.
+      </div>
+
       <div class="btn-row">
         <button type="button" class="btn-emerald" onclick="acceptTrip()">Accept Offer</button>
         <button type="button" class="btn-rose" onclick="declineTrip()">Decline / Reject</button>
@@ -291,12 +330,13 @@
             inputmode="numeric"
             autocomplete="off"
             placeholder="0"
+            oninput="updateQrCode()"
           />
         </div>
 
         <div class="field">
           <label for="paymentMode">Payment Received By</label>
-          <select id="paymentMode" onchange="toggleQrBox()">
+          <select id="paymentMode" onchange="updateQrCode()">
             <option value="Cash">Cash</option>
             <option value="Online / QR Code">Online / QR Code</option>
           </select>
@@ -304,17 +344,22 @@
       </div>
 
       <div class="field">
-        <label for="captainUpiInput">Captain UPI ID / QR Label (For Online QR)</label>
+        <label for="captainUpiInput">Captain UPI ID (For QR Generation)</label>
         <input
           id="captainUpiInput"
           type="text"
           autocomplete="off"
-          placeholder="e.g. rahigo.captain@upi"
+          placeholder="e.g. mustfa@okaxis"
+          oninput="updateQrCode()"
         />
       </div>
 
       <div class="qr-box" id="qrHelperBox" style="display: none;">
-        <strong>Online / QR Code Mode:</strong> Customer ko apna UPI ID / QR code dikha kar payment confirm karein, phir neeche <em>Payment Received &amp; Complete Ride</em> dabayein.
+        <div style="color: var(--gold-bright); font-weight: 800;" id="qrTitleText">Scan UPI QR Code</div>
+        <div class="qr-frame">
+          <img id="upiQrImage" alt="UPI Payment QR Code" />
+        </div>
+        <div id="qrDetailText"></div>
       </div>
 
       <div class="status-box" id="settlementSummary">
@@ -337,16 +382,57 @@
     let audioCtx = null;
     let ringTimer = null;
 
-    function toggleQrBox() {
+    function getTotalCollectableAmount() {
+      const fare = activeTrip && activeTrip.fare ? parseInt(activeTrip.fare, 10) : 80;
+      const tollRaw = document.getElementById("tollInput").value.replace(/[^0-9]/g, "");
+      const toll = tollRaw ? parseInt(tollRaw, 10) : 0;
+      return Math.max(1, (isNaN(fare) ? 80 : fare) + toll);
+    }
+
+    function updateQrCode() {
       const mode = document.getElementById("paymentMode").value;
-      const upi = document.getElementById("captainUpiInput").value.trim() || "Not set yet";
       const box = document.getElementById("qrHelperBox");
-      if (mode === "Online / QR Code") {
-        box.style.display = "block";
-        box.innerHTML = `<strong>Online / QR Code Mode:</strong> UPI / QR: <strong>${upi}</strong> — Payment receive confirm karke ride complete karein.`;
-      } else {
+      if (mode !== "Online / QR Code") {
         box.style.display = "none";
+        return;
       }
+
+      const upiRaw = document.getElementById("captainUpiInput").value.trim();
+      const upiId = upiRaw || "rahigo.captain@upi";
+      const amount = getTotalCollectableAmount();
+      const upiPayload = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("RahiGo Captain")}&am=${amount}&cu=INR&tn=${encodeURIComponent("RahiGo Ride Payment")}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPayload)}`;
+
+      box.style.display = "flex";
+      document.getElementById("qrTitleText").textContent = `Pay ₹${amount} via UPI / QR`;
+      document.getElementById("upiQrImage").src = qrUrl;
+      document.getElementById("qrDetailText").innerHTML =
+        `UPI ID: <strong>${upiId}</strong>${upiRaw ? "" : " (Apni asli UPI ID upar type karein)"}<br/>Customer QR scan karke payment kare, phir neeche <em>Payment Received &amp; Complete Ride</em> dabayein.`;
+    }
+
+    function buildMapUrl(trip) {
+      if (trip && trip.routeUrl) return trip.routeUrl;
+      const p = encodeURIComponent(`${(trip && trip.pickup) || "Amroha"}, Amroha`);
+      const d = encodeURIComponent(`${(trip && trip.drop) || "Amroha"}, Amroha`);
+      return `https://www.google.com/maps/dir/?api=1&origin=${p}&destination=${d}&travelmode=driving`;
+    }
+
+    function renderRouteGuide(trip) {
+      const card = document.getElementById("liveRouteCard");
+      if (!trip) {
+        card.innerHTML = "<strong>Route &amp; Destination Guide:</strong> Ride start hone par yahan distance, route path, aur Google Maps navigation button dikhega.";
+        return;
+      }
+      const km = trip.distance || "5";
+      const mapUrl = buildMapUrl(trip);
+      const isRiding = trip.status === "Active";
+      card.innerHTML = `
+        <div><strong>${isRiding ? "🧭 Live Route Active:" : "📍 Route Preview:"}</strong> ${trip.pickup} → ${trip.drop}</div>
+        <div style="margin-top:4px; color: var(--gold-bright); font-weight: 700;">Total Distance: ${km} km • Mode: ${trip.service}</div>
+        <div class="btn-row" style="margin-top:8px;">
+          <a class="nav-btn btn-gold" href="${mapUrl}" target="_blank" rel="noopener">🗺️ Start GPS Route in Maps</a>
+        </div>
+      `;
     }
 
     function ensureAudioContext() {
@@ -365,19 +451,19 @@
       if (!ctx) return;
       try {
         const now = ctx.currentTime;
-        const notes = [880, 1174.66];
+        const notes = [1046.5, 1318.5, 1567.98];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.36);
+          osc.type = idx % 2 === 0 ? "sawtooth" : "square";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.45, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.34);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.38);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.36);
         });
       } catch (_) {}
     }
@@ -399,14 +485,14 @@
       ringTimer = setInterval(() => {
         playSingleChime();
         pulses += 1;
-        if (pulses >= 4) {
+        if (pulses >= 5) {
           stopRideRing();
         }
-      }, 850);
+      }, 720);
       if (isManualTest) {
         setTimeout(() => {
           soundEnabled = prevSound;
-        }, 3500);
+        }, 3800);
       }
     }
 
@@ -485,6 +571,8 @@
         <div style="margin-top:4px;">${activeTrip.pickup} → ${activeTrip.drop}</div>
         <div class="offer-highlight">Distance: ${activeTrip.distance || 5} km • Customer Offer: ₹${activeTrip.fare}</div>
       `;
+      renderRouteGuide(activeTrip);
+      updateQrCode();
 
       const alertKey = `${activeTrip.id || ""}_${activeTrip.status || ""}`;
       if (activeTrip.status === "Searching" && alertKey !== lastAlertedTripKey) {
@@ -524,59 +612,4 @@
 
     function verifyOtpAndStart() {
       stopRideRing();
-      if (!activeTrip) syncTrip();
-      if (!activeTrip) return setMsg("Koi ride request nahi hai.");
-      if (activeTrip.status !== "Accepted" && activeTrip.status !== "Searching") {
-        return setMsg("Pehle Accept Offer dabayein.");
-      }
-      if (activeTrip.status === "Searching") {
-        isOnline = true;
-        refreshStats();
-      }
-      const entered = document.getElementById("otpInput").value.trim();
-      if (entered !== String(activeTrip.otp)) {
-        return setMsg("OTP match nahi hua. Customer se sahi 4-digit OTP pooch kar daalein.");
-      }
-      pushTripStatus("Active");
-      setMsg("OTP verified! Ride start ho gayi hai. Drop ke baad payment lekar complete karein.");
-    }
-
-    function completeTrip() {
-      stopRideRing();
-      if (!activeTrip) syncTrip();
-      if (!activeTrip) return setMsg("Koi active trip nahi hai.");
-      const fare = parseInt(activeTrip.fare || 0, 10);
-      const tollRaw = document.getElementById("tollInput").value.replace(/[^0-9]/g, "");
-      const toll = tollRaw ? parseInt(tollRaw, 10) : 0;
-      const paymentMode = document.getElementById("paymentMode").value;
-      const upiUsed = document.getElementById("captainUpiInput").value.trim();
-      const rate = activeTrip.service === "Car" ? 0.12 : 0.08;
-      const commission = +(fare * rate).toFixed(2);
-      const payout = +((fare - commission) + toll).toFixed(2);
-
-      dueBalance = +(dueBalance + commission).toFixed(2);
-      netEarning = +(netEarning + payout).toFixed(2);
-      completedTrips += 1;
-
-      pushTripStatus("Completed", { paymentMode, captainUpi: upiUsed });
-      document.getElementById("otpInput").value = "";
-      document.getElementById("tollInput").value = "";
-      const upiNote = paymentMode === "Online / QR Code" && upiUsed ? ` (${upiUsed})` : "";
-      document.getElementById("settlementSummary").innerHTML =
-        `Completed via <strong>${paymentMode}${upiNote}</strong> • Customer Offer: ₹${fare} • Captain Earning: <strong>₹${payout.toFixed(2)}</strong>`;
-      setMsg("Ride complete aur payment record ho gaya!");
-      refreshStats();
-    }
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        syncTrip();
-      }
-    });
-
-    refreshStats();
-    toggleQrBox();
-    syncTrip();
-  </script>
-</body>
-</html>
+      i
