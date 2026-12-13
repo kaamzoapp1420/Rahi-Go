@@ -129,6 +129,7 @@
 
     .btn-emerald { background: var(--emerald); color: #052117; }
     .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #0b1220; }
+    .btn-soft { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
     .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.35); }
 
     .stats-grid {
@@ -183,14 +184,6 @@
       padding: 12px;
       font-size: 12px;
       line-height: 1.5;
-    }
-
-    .live-map-frame {
-      width: 100%;
-      height: 220px;
-      border: 0;
-      border-radius: 10px;
-      background: #0b1220;
     }
 
     .otp-section {
@@ -273,6 +266,7 @@
       <div class="btn-row">
         <button type="button" class="btn-emerald" id="dutyBtn">Go Online / Offline</button>
         <button type="button" class="btn-gold" id="soundBtn">Ring: ON</button>
+        <button type="button" class="btn-soft" id="simRideBtn">Simulate Ride</button>
       </div>
 
       <div class="stats-grid">
@@ -328,9 +322,9 @@
 
       <div class="live-map-box" id="liveMapBox">
         <div id="liveMapHeader" style="color: var(--gold-bright); font-weight: 800;"></div>
-        <iframe id="liveMapFrame" class="live-map-frame" loading="lazy"></iframe>
+        <div id="liveMapCoords" style="color: var(--text-secondary);"></div>
         <div class="btn-row">
-          <a id="gmapTurnBtn" class="nav-btn btn-gold" target="_blank" rel="noopener">Turn-by-Turn in Google Maps</a>
+          <a id="gmapTurnBtn" class="nav-btn btn-gold" target="_blank" rel="noopener">Open Drop Route in Google Maps</a>
         </div>
       </div>
 
@@ -508,11 +502,26 @@
         setMsg(isOnline ? "Aap ONLINE hain. Ride request aane par ring bajegi." : "Aap OFFLINE hain.");
       }
 
-      function parseCoords(str) {
-        if (!str) return null;
-        var m = str.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-        if (!m) return null;
-        return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      function simulateIncomingRide() {
+        ensureAudioContext();
+        isOnline = true;
+        refreshStats();
+        var otp = String(Math.floor(1000 + Math.random() * 9000));
+        var sampleTrip = {
+          id: "RG-" + Date.now().toString().slice(-5),
+          customerName: "Rihan",
+          service: "Auto",
+          pickup: "Amroha Bus Stand",
+          drop: "Joya",
+          distance: "14",
+          fare: 207,
+          otp: otp,
+          status: "Searching"
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleTrip));
+        lastRingTripKey = "";
+        syncTrip();
+        setMsg("Nayi ride aayi hai (OTP: " + otp + "). Accept ya Decline dabane tak ring bajegi.");
       }
 
       function updateLiveDropMap(trip) {
@@ -521,23 +530,15 @@
           box.style.display = "none";
           return;
         }
-
-        var dropCoords = parseCoords(trip.drop) || parseCoords(trip.pickup) || { lat: 28.9034, lng: 78.4685 };
-        var dLat = dropCoords.lat;
-        var dLng = dropCoords.lng;
-        var bbox = (dLng - 0.035) + "%2C" + (dLat - 0.025) + "%2C" + (dLng + 0.035) + "%2C" + (dLat + 0.025);
-        var osmEmbedUrl = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + dLat + "%2C" + dLng;
-
-        var pCoord = parseCoords(trip.pickup);
-        var dCoord = parseCoords(trip.drop);
-        var origin = pCoord ? (pCoord.lat + "," + pCoord.lng) : encodeURIComponent((trip.pickup || "Amroha") + ", Amroha");
-        var dest = dCoord ? (dCoord.lat + "," + dCoord.lng) : encodeURIComponent((trip.drop || "Amroha") + ", Amroha");
+        var origin = encodeURIComponent((trip.pickup || "Amroha") + ", Amroha");
+        var dest = encodeURIComponent((trip.drop || "Amroha") + ", Amroha");
         var gmapUrl = "https://www.google.com/maps/dir/?api=1&origin=" + origin + "&destination=" + dest + "&travelmode=driving";
 
         box.style.display = "flex";
         document.getElementById("liveMapHeader").textContent =
-          "Live Drop Map: " + trip.pickup + " -> " + trip.drop + " (" + (trip.distance || 5) + " km)";
-        document.getElementById("liveMapFrame").src = osmEmbedUrl;
+          "Live Drop Route: " + trip.pickup + " -> " + trip.drop;
+        document.getElementById("liveMapCoords").textContent =
+          "Distance: " + (trip.distance || 5) + " km • Vehicle: " + trip.service;
         document.getElementById("gmapTurnBtn").href = gmapUrl;
       }
 
@@ -631,4 +632,4 @@
           box.style.display = "none";
           return;
         }
-        var upiRaw = (document.getElementByI
+        var upiRaw = (document.getElementById("capta
