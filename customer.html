@@ -130,15 +130,19 @@
       background: var(--gold-soft);
     }
 
-    .service-icon {
-      width: 36px;
-      height: 36px;
+    .service-tag {
+      min-width: 46px;
+      height: 34px;
+      padding: 0 7px;
       border-radius: 10px;
       background: var(--bg-soft);
       border: 1px solid var(--border-subtle);
-      display: grid;
-      place-items: center;
-      font-size: 18px;
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -275,7 +279,7 @@
       <div class="card-title">Select Service</div>
       <div class="service-grid">
         <button type="button" class="service-btn active" data-service="Bike" onclick="selectService(this)">
-          <span class="service-icon">Bike</span>
+          <span class="service-tag">BIKE</span>
           <span>
             <span class="service-name">Bike</span>
             <span class="service-sub">Rs.15 + Rs.8/km (Solo)</span>
@@ -283,7 +287,7 @@
         </button>
 
         <button type="button" class="service-btn" data-service="Auto" onclick="selectService(this)">
-          <span class="service-icon">Auto</span>
+          <span class="service-tag">AUTO</span>
           <span>
             <span class="service-name">Auto</span>
             <span class="service-sub">Rs.25 + Rs.13/km (3 Seat)</span>
@@ -291,7 +295,7 @@
         </button>
 
         <button type="button" class="service-btn" data-service="E-Rickshaw" onclick="selectService(this)">
-          <span class="service-icon">E-Rick</span>
+          <span class="service-tag">E-RICK</span>
           <span>
             <span class="service-name">E-Rickshaw</span>
             <span class="service-sub">Rs.30 + Rs.16/km (4 Seat)</span>
@@ -299,7 +303,7 @@
         </button>
 
         <button type="button" class="service-btn" data-service="Car" onclick="selectService(this)">
-          <span class="service-icon">Car</span>
+          <span class="service-tag">CAR</span>
           <span>
             <span class="service-name">Car</span>
             <span class="service-sub">Rs.50 + Rs.18/km (Cab)</span>
@@ -307,7 +311,7 @@
         </button>
 
         <button type="button" class="service-btn" data-service="Parcel" onclick="selectService(this)">
-          <span class="service-icon">Box</span>
+          <span class="service-tag">PARCEL</span>
           <span>
             <span class="service-name">Parcel</span>
             <span class="service-sub">Rs.30 + Rs.14/km</span>
@@ -315,7 +319,7 @@
         </button>
 
         <button type="button" class="service-btn" data-service="Chhota Hathi" onclick="selectService(this)">
-          <span class="service-icon">Truck</span>
+          <span class="service-tag">TEMPO</span>
           <span>
             <span class="service-name">Chhota Hathi</span>
             <span class="service-sub">Rs.80 + Rs.25/km</span>
@@ -335,7 +339,7 @@
       <div class="field">
         <label for="pickupInput">Pickup Location (Auto GPS)</label>
         <div class="input-row">
-          <input id="pickupInput" type="text" autocomplete="off" placeholder="Detecting live location..." oninput="onRouteInput()" />
+          <input id="pickupInput" type="text" autocomplete="off" placeholder="Amroha Live Location" oninput="onRouteInput()" />
           <button type="button" class="mini-btn" onclick="detectLiveLocation(true)">Live GPS</button>
         </div>
       </div>
@@ -513,11 +517,11 @@
 
       window.detectLiveLocation = function (focusAfter) {
         var pickupEl = document.getElementById("pickupInput");
-        if (!navigator.geolocation) {
+        if (!pickupEl.value) {
           pickupEl.value = "Current Location (" + currentCoords.lat + ", " + currentCoords.lng + ")";
           refreshAutoEstimates();
-          return;
         }
+        if (!navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             currentCoords = {
@@ -529,12 +533,9 @@
             if (focusAfter) document.getElementById("dropInput").focus();
           },
           function () {
-            if (!pickupEl.value) {
-              pickupEl.value = "Current Location (" + currentCoords.lat + ", " + currentCoords.lng + ")";
-            }
             refreshAutoEstimates();
           },
-          { enableHighAccuracy: true, timeout: 7000 }
+          { enableHighAccuracy: true, timeout: 5000 }
         );
       };
 
@@ -591,4 +592,5 @@
       }
 
       window.addEventListener("storage", function (e) {
-        if (e.key === STORAGE_KEY 
+        if (e.key === STORAGE_KEY && e.newValue) {
+        
