@@ -131,7 +131,7 @@
     }
 
     .service-tag {
-      min-width: 46px;
+      min-width: 48px;
       height: 34px;
       padding: 0 7px;
       border-radius: 10px;
@@ -203,22 +203,16 @@
       color: var(--text-secondary);
     }
 
-    .live-map-box {
+    .live-tracker-box {
       display: none;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
-    }
-
-    .live-map-frame {
-      width: 100%;
-      height: 210px;
-      border: 0;
-      border-radius: 10px;
-      background: #0b1220;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .about-box {
@@ -252,11 +246,11 @@
 
     .map-link {
       display: inline-block;
-      margin-top: 6px;
+      margin-top: 4px;
       color: var(--gold-bright);
       font-weight: 700;
       text-decoration: underline;
-      font-size: 12px;
+      font-size: 13px;
     }
 
     .hint { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
@@ -278,7 +272,7 @@
     <div class="card">
       <div class="card-title">Select Service</div>
       <div class="service-grid">
-        <button type="button" class="service-btn active" data-service="Bike" onclick="selectService(this)">
+        <button type="button" class="service-btn active" data-service="Bike">
           <span class="service-tag">BIKE</span>
           <span>
             <span class="service-name">Bike</span>
@@ -286,7 +280,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Auto" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Auto">
           <span class="service-tag">AUTO</span>
           <span>
             <span class="service-name">Auto</span>
@@ -294,7 +288,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="E-Rickshaw" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="E-Rickshaw">
           <span class="service-tag">E-RICK</span>
           <span>
             <span class="service-name">E-Rickshaw</span>
@@ -302,7 +296,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Car" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Car">
           <span class="service-tag">CAR</span>
           <span>
             <span class="service-name">Car</span>
@@ -310,7 +304,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Parcel" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Parcel">
           <span class="service-tag">PARCEL</span>
           <span>
             <span class="service-name">Parcel</span>
@@ -318,7 +312,7 @@
           </span>
         </button>
 
-        <button type="button" class="service-btn" data-service="Chhota Hathi" onclick="selectService(this)">
+        <button type="button" class="service-btn" data-service="Chhota Hathi">
           <span class="service-tag">TEMPO</span>
           <span>
             <span class="service-name">Chhota Hathi</span>
@@ -339,36 +333,31 @@
       <div class="field">
         <label for="pickupInput">Pickup Location (Auto GPS)</label>
         <div class="input-row">
-          <input id="pickupInput" type="text" autocomplete="off" placeholder="Amroha Live Location" oninput="onRouteInput()" />
-          <button type="button" class="mini-btn" onclick="detectLiveLocation(true)">Live GPS</button>
+          <input id="pickupInput" type="text" autocomplete="off" value="Amroha (28.90340, 78.46850)" />
+          <button type="button" class="mini-btn" id="gpsBtn">Live GPS</button>
         </div>
       </div>
 
       <div class="field">
         <label for="dropInput">Drop Location</label>
-        <input id="dropInput" type="text" autocomplete="off" placeholder="Enter drop location (e.g. Moradabad)" oninput="onRouteInput()" />
-      </div>
-
-      <div class="live-map-box" id="preRideMapBox">
-        <div id="preRideMapTitle" style="font-size:12px; font-weight:700; color:var(--gold-bright);">Real-Time Location Map</div>
-        <iframe id="preRideMapFrame" class="live-map-frame" loading="lazy"></iframe>
+        <input id="dropInput" type="text" autocomplete="off" placeholder="Type drop location (e.g. Moradabad)" />
       </div>
 
       <div class="two-col">
         <div class="field">
           <label for="distanceInput">Distance (km - Auto)</label>
-          <input id="distanceInput" type="text" readonly />
+          <input id="distanceInput" type="text" value="5" readonly />
         </div>
 
         <div class="field">
           <label for="offerFareInput">Auto Fare (Rs.)</label>
-          <input id="offerFareInput" type="text" readonly />
+          <input id="offerFareInput" type="text" value="55" readonly />
         </div>
       </div>
 
-      <span class="hint" id="fareSuggestionHint">Pickup aur Drop daalte hi km aur vehicle kiraya apne aap set hoga.</span>
+      <span class="hint" id="fareSuggestionHint">Bike • Auto Distance: 5 km • Auto Fare: Rs.55</span>
 
-      <button type="button" class="btn-gold" onclick="sendRideRequest()">Send Ride Request</button>
+      <button type="button" class="btn-gold" id="sendRideBtn">Send Ride Request</button>
     </div>
 
     <div class="card">
@@ -376,9 +365,9 @@
       <div class="status-box" id="tripStatusBox">
         Abhi koi active ride nahi hai. Pickup aur Drop daal kar <strong>Send Ride Request</strong> dabayein.
       </div>
-      <div class="live-map-box" id="activeRideMapBox">
-        <div id="activeRideMapTitle" style="font-size:12px; font-weight:800; color:var(--emerald);">Partner Ride Started - Live Map</div>
-        <iframe id="activeRideMapFrame" class="live-map-frame" loading="lazy"></iframe>
+      <div class="live-tracker-box" id="activeRideTracker">
+        <div style="color: var(--emerald); font-weight: 800;">Ride Started - Live Route Active</div>
+        <div id="liveTrackerText"></div>
         <a id="customerGmapLink" class="map-link" target="_blank" rel="noopener">Open Live Route in Google Maps</a>
       </div>
     </div>
@@ -480,12 +469,6 @@
         return Math.round(rate.base + km * rate.perKm);
       }
 
-      function updateMapEmbed(frameId, lat, lng) {
-        var bbox = (lng - 0.035) + "%2C" + (lat - 0.025) + "%2C" + (lng + 0.035) + "%2C" + (lat + 0.025);
-        document.getElementById(frameId).src =
-          "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + lat + "%2C" + lng;
-      }
-
       function refreshAutoEstimates() {
         var km = computeAutoDistance();
         var fare = computeAutoFare(selectedService, km);
@@ -493,34 +476,12 @@
         document.getElementById("offerFareInput").value = String(fare);
         document.getElementById("fareSuggestionHint").textContent =
           selectedService + " • Auto Distance: " + km + " km • Auto Fare: Rs." + fare;
-
-        var pickupVal = (document.getElementById("pickupInput").value || "").trim();
-        var pCoords = parseCoords(pickupVal) || currentCoords;
-        document.getElementById("preRideMapBox").style.display = "flex";
-        document.getElementById("preRideMapTitle").textContent =
-          "Live Location Map (" + (pickupVal || "Amroha") + ")";
-        updateMapEmbed("preRideMapFrame", pCoords.lat, pCoords.lng);
       }
 
-      window.onRouteInput = function () {
-        refreshAutoEstimates();
-      };
-
-      window.selectService = function (btn) {
-        document.querySelectorAll(".service-btn").forEach(function (el) {
-          el.classList.remove("active");
-        });
-        btn.classList.add("active");
-        selectedService = btn.getAttribute("data-service");
-        refreshAutoEstimates();
-      };
-
-      window.detectLiveLocation = function (focusAfter) {
+      function detectLiveLocation() {
         var pickupEl = document.getElementById("pickupInput");
-        if (!pickupEl.value) {
-          pickupEl.value = "Current Location (" + currentCoords.lat + ", " + currentCoords.lng + ")";
-          refreshAutoEstimates();
-        }
+        pickupEl.value = "Current Location (" + currentCoords.lat.toFixed(5) + ", " + currentCoords.lng.toFixed(5) + ")";
+        refreshAutoEstimates();
         if (!navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(
           function (pos) {
@@ -528,20 +489,19 @@
               lat: Number(pos.coords.latitude.toFixed(5)),
               lng: Number(pos.coords.longitude.toFixed(5))
             };
-            pickupEl.value = "Current Location (" + currentCoords.lat + ", " + currentCoords.lng + ")";
+            pickupEl.value = "Current Location (" + currentCoords.lat.toFixed(5) + ", " + currentCoords.lng.toFixed(5) + ")";
             refreshAutoEstimates();
-            if (focusAfter) document.getElementById("dropInput").focus();
           },
           function () {
             refreshAutoEstimates();
           },
-          { enableHighAccuracy: true, timeout: 5000 }
+          { enableHighAccuracy: true, timeout: 6000 }
         );
-      };
+      }
 
-      window.sendRideRequest = function () {
+      function sendRideRequest() {
         var name = (document.getElementById("customerName").value || "").trim() || "Customer";
-        var pickup = (document.getElementById("pickupInput").value || "").trim() || ("Current Location (" + currentCoords.lat + ", " + currentCoords.lng + ")");
+        var pickup = (document.getElementById("pickupInput").value || "").trim() || "Current Location";
         var drop = (document.getElementById("dropInput").value || "").trim() || "Amroha";
         var distance = computeAutoDistance();
         var fare = computeAutoFare(selectedService, distance);
@@ -568,7 +528,7 @@
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(trip));
         renderTripStatus(trip);
-      };
+      }
 
       function renderTripStatus(trip) {
         if (!trip) return;
@@ -578,19 +538,49 @@
           '<div style="margin-top:4px;">Passenger: <strong>' + trip.customerName + "</strong> • Status: <strong>" + trip.status + "</strong></div>" +
           '<div class="otp-badge">Your Pickup OTP: ' + trip.otp + "</div>";
 
-        var activeMapBox = document.getElementById("activeRideMapBox");
+        var trackerBox = document.getElementById("activeRideTracker");
         if (trip.status === "Active") {
-          var mapCoords = parseCoords(trip.drop) || parseCoords(trip.pickup) || currentCoords;
-          activeMapBox.style.display = "flex";
-          document.getElementById("activeRideMapTitle").textContent =
-            "Ride Started - Live Location (" + trip.pickup + " -> " + trip.drop + ")";
-          updateMapEmbed("activeRideMapFrame", mapCoords.lat, mapCoords.lng);
+          trackerBox.style.display = "flex";
+          document.getElementById("liveTrackerText").textContent =
+            "Route: " + trip.pickup + " -> " + trip.drop + " (" + trip.distance + " km)";
           document.getElementById("customerGmapLink").href = trip.routeUrl || "#";
         } else {
-          activeMapBox.style.display = "none";
+          trackerBox.style.display = "none";
         }
       }
 
+      var serviceButtons = document.querySelectorAll(".service-btn");
+      for (var i = 0; i < serviceButtons.length; i++) {
+        serviceButtons[i].addEventListener("click", function () {
+          for (var j = 0; j < serviceButtons.length; j++) {
+            serviceButtons[j].classList.remove("active");
+          }
+          this.classList.add("active");
+          selectedService = this.getAttribute("data-service");
+          refreshAutoEstimates();
+        });
+      }
+
+      document.getElementById("pickupInput").addEventListener("input", refreshAutoEstimates);
+      document.getElementById("dropInput").addEventListener("input", refreshAutoEstimates);
+      document.getElementById("gpsBtn").addEventListener("click", detectLiveLocation);
+      document.getElementById("sendRideBtn").addEventListener("click", sendRideRequest);
+
       window.addEventListener("storage", function (e) {
         if (e.key === STORAGE_KEY && e.newValue) {
-        
+          renderTripStatus(JSON.parse(e.newValue));
+        }
+      });
+
+      setInterval(function () {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) renderTripStatus(JSON.parse(raw));
+      }, 1500);
+
+      refreshAutoEstimates();
+      var existing = localStorage.getItem(STORAGE_KEY);
+      if (existing) renderTripStatus(JSON.parse(existing));
+    })();
+  </script>
+</body>
+</html>
