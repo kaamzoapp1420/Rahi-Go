@@ -129,7 +129,6 @@
 
     .btn-emerald { background: var(--emerald); color: #052117; }
     .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #0b1220; }
-    .btn-soft { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
     .btn-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.35); }
 
     .stats-grid {
@@ -398,7 +397,6 @@
       var soundEnabled = true;
       var audioCtx = null;
       var ringLoop = null;
-      var pollTimer = null;
 
       function setMsg(text) {
         var el = document.getElementById("stepMessage");
@@ -629,4 +627,8 @@
       function updateQrCode() {
         var mode = document.getElementById("paymentMode").value;
         var box = document.getElementById("qrHelperBox");
-       
+        if (mode !== "Online / QR Code") {
+          box.style.display = "none";
+          return;
+        }
+        var upiRaw = (document.getElementByI
